@@ -1,0 +1,12 @@
+{
+  "name": "demo-app",
+  "version": "1.0.0",
+  "description": "Simple todo list library with intentional code smells for hackathon demo",
+  "main": "src/todo.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [],
+  "author": "Tech Debt Night Crew",
+  "license": "MIT"
+}
