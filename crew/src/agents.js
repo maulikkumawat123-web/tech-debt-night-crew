@@ -55,7 +55,11 @@ function callGeminiAPI(prompt, modelName, logger) {
 
   return new Promise((resolve, reject) => {
     const data = JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }]
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        maxOutputTokens: 8192,
+        temperature: 0.2
+      }
     });
 
     const options = {
@@ -79,8 +83,16 @@ function callGeminiAPI(prompt, modelName, logger) {
         }
         try {
           const parsed = JSON.parse(body);
-          const candidate = parsed.candidates?.[0]?.content?.parts?.[0]?.text;
-          resolve(candidate || null);
+          const candidate = parsed.candidates?.[0];
+          const finishReason = candidate?.finishReason;
+          const text = candidate?.content?.parts?.[0]?.text || '';
+          logger.info(`Gemini finishReason: ${finishReason}, output length: ${text.length}`);
+          if (finishReason !== 'STOP') {
+            logger.warn(`Gemini output incomplete (finishReason: ${finishReason})`);
+            resolve(null);
+            return;
+          }
+          resolve(text);
         } catch (e) {
           resolve(null);
         }
@@ -114,7 +126,7 @@ function createGeminiModelProvider(modelName, logger) {
 
       const responseText = await callGeminiAPI(promptText, modelName, logger);
       if (!responseText) {
-        throw new Error("Gemini API returned no content");
+        throw new Error("Gemini API returned no content or incomplete response");
       }
 
       return {
@@ -143,14 +155,14 @@ function createCrewApp(modelName, logger) {
     id: 'tester',
     model: modelName,
     description: 'Tester agent that verifies test results',
-    instructions: 'Verify that npm test passes for the fixed file.'
+    instructions: 'Review test execution status, test counts, and exit status.'
   });
 
   const reporterAgent = agent({
     id: 'reporter',
     model: modelName,
     description: 'Reporter agent that summarizes fixes into report.md',
-    instructions: 'Summarize the applied fix.'
+    instructions: 'Summarize the applied fix and change results.'
   });
 
   const geminiProvider = createGeminiModelProvider(modelName, logger);

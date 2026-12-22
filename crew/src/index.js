@@ -12,6 +12,7 @@ const checkpointManager = new CheckpointManager();
 // Parse CLI args
 const args = process.argv.slice(2);
 let isOnce = args.includes('--once');
+let isSelfTestTester = args.includes('--selftest-tester');
 let hoursLimit = 6;
 let modelName = 'gemini-3.5-flash-lite';
 
@@ -123,10 +124,47 @@ function redactOutput(text) {
   return text;
 }
 
+function runTester(rootDir, logger) {
+  const cleanEnv = { ...process.env };
+  delete cleanEnv.GEMINI_API_KEY;
+
+  const testResult = spawnSync(process.execPath, ['--test'], {
+    cwd: path.join(rootDir, 'demo-app'),
+    env: cleanEnv,
+    timeout: 60000,
+    encoding: 'utf8'
+  });
+
+  const outputLines = (testResult.stdout + '\n' + testResult.stderr).split(/\r?\n/).filter(Boolean);
+  const last15 = outputLines.slice(-15).join('\n');
+  const redactedLast15 = redactOutput(last15);
+
+  logger.info(`Test execution - status: ${testResult.status}, signal: ${testResult.signal}, error: ${testResult.error}`);
+  logger.info(`Last 15 lines of test output:\n${redactedLast15}`);
+
+  return {
+    status: testResult.status,
+    signal: testResult.signal,
+    error: testResult.error,
+    outputLines,
+    last15: redactedLast15,
+    passed: testResult.status === 0
+  };
+}
+
 async function runCrewLoop() {
+  const rootDir = path.join(__dirname, '../..');
+
+  if (isSelfTestTester) {
+    logger.info('Running selftest-tester mode...');
+    const result = runTester(rootDir, logger);
+    console.log(`[SELFTEST-TESTER] Status: ${result.status}, Passed: ${result.passed}`);
+    console.log(`[SELFTEST-TESTER] Last 15 lines:\n${result.last15}`);
+    return;
+  }
+
   verifyEnvironment();
 
-  const rootDir = path.join(__dirname, '../..');
   const checkpoint = checkpointManager.load();
   checkpointManager.restoreHalfFixedFiles(checkpoint);
 
@@ -244,20 +282,27 @@ async function runCrewLoop() {
         issue.stage = 'fixing';
         checkpointManager.save(checkpoint);
 
-        // Define Omega crew for this issue with rich Fixer prompt
-        const crew = defineCrew({
-          app: omegaApp,
-          tasks: [
-            {
-              id: 'scout-task',
-              agent: 'scout',
-              description: `Analyze issue key: {issueKey}, rule: {issueRule}, message: {issueMessage}, line: {issueLine}, file: {issueFile}`,
-              expectedOutput: `Issue analyzed`
-            },
-            {
-              id: 'fixer-task',
-              agent: 'fixer',
-              description: `Fix SonarCloud issue.
+        // Fixer output collection with up to 3 retries (20s wait) for rejected/incomplete output without counting issue attempt
+        let correctedContent = null;
+        let modelAttempts = 0;
+        const maxModelAttempts = 3;
+
+        while (modelAttempts < maxModelAttempts && !correctedContent) {
+          modelAttempts++;
+          try {
+            const crew = defineCrew({
+              app: omegaApp,
+              tasks: [
+                {
+                  id: 'scout-task',
+                  agent: 'scout',
+                  description: `Analyze issue key: {issueKey}, rule: {issueRule}, message: {issueMessage}, line: {issueLine}, file: {issueFile}`,
+                  expectedOutput: `Issue analyzed`
+                },
+                {
+                  id: 'fixer-task',
+                  agent: 'fixer',
+                  description: `Fix SonarCloud issue.
 Issue Key: {issueKey}
 Rule: {issueRule}
 Message: {issueMessage}
@@ -267,52 +312,60 @@ Complete Current File Content:
 {fileContent}
 
 Return ONLY the full corrected file content with no markdown and no explanation.`,
-              expectedOutput: `Full corrected file content`,
-              context: ['scout-task']
-            },
-            {
-              id: 'tester-task',
-              agent: 'tester',
-              description: `Verify tests pass`,
-              expectedOutput: `Tests verified`,
-              context: ['fixer-task']
-            },
-            {
-              id: 'reporter-task',
-              agent: 'reporter',
-              description: `Report fix`,
-              expectedOutput: `Report updated`,
-              context: ['tester-task']
+                  expectedOutput: `Full corrected file content`,
+                  context: ['scout-task']
+                },
+                {
+                  id: 'tester-task',
+                  agent: 'tester',
+                  description: `Verify tests pass for issue {issueKey} on file {issueFile}`,
+                  expectedOutput: `Tests verified: {testStatus}`,
+                  context: ['fixer-task']
+                },
+                {
+                  id: 'reporter-task',
+                  agent: 'reporter',
+                  description: `Report fix for issue {issueKey} with summary: {changeSummary}`,
+                  expectedOutput: `Report updated: {changeSummary}`,
+                  context: ['tester-task']
+                }
+              ]
+            });
+
+            const crewResult = await crew.kickoff({
+              issueKey: issue.key,
+              issueRule: issue.rule || '',
+              issueMessage: issue.message,
+              issueLine: issue.line || 1,
+              issueFile: issue.file,
+              fileContent: originalContent,
+              testStatus: 'Pending test execution',
+              changeSummary: `Applied fix for ${issue.key}`
+            });
+
+            for (const taskRes of crewResult.tasks) {
+              const outStr = typeof taskRes.output === 'string' ? taskRes.output : JSON.stringify(taskRes.output);
+              const snippet = outStr.substring(0, 200);
+              logger.info(`[OMEGA] Agent ${taskRes.agentId} output: ${snippet}`);
             }
-          ]
-        });
 
-        let correctedContent = '';
-        try {
-          const crewResult = await crew.kickoff({
-            issueKey: issue.key,
-            issueRule: issue.rule || '',
-            issueMessage: issue.message,
-            issueLine: issue.line || 1,
-            issueFile: issue.file,
-            fileContent: originalContent
-          });
+            const fixerTaskRes = crewResult.tasks.find(t => t.agentId === 'fixer' || t.id === 'fixer-task');
+            if (!fixerTaskRes || !fixerTaskRes.output) {
+              throw new Error("Fixer agent returned no output");
+            }
 
-          for (const taskRes of crewResult.tasks) {
-            const outStr = typeof taskRes.output === 'string' ? taskRes.output : JSON.stringify(taskRes.output);
-            const snippet = outStr.substring(0, 200);
-            logger.info(`[OMEGA] Agent ${taskRes.agentId} output: ${snippet}`);
+            correctedContent = cleanModelOutput(fixerTaskRes.output, originalContent);
+          } catch (modelErr) {
+            logger.warn(`Model generation attempt ${modelAttempts}/${maxModelAttempts} failed or rejected for issue ${issue.key}: ${modelErr.message}`);
+            if (modelAttempts < maxModelAttempts) {
+              logger.info(`Waiting 20 seconds before retrying model output for issue ${issue.key}...`);
+              await sleep(20000);
+            }
           }
+        }
 
-          const fixerTaskRes = crewResult.tasks.find(t => t.agentId === 'fixer' || t.id === 'fixer-task');
-          if (!fixerTaskRes || !fixerTaskRes.output) {
-            throw new Error("Fixer agent returned no output");
-          }
-
-          correctedContent = cleanModelOutput(fixerTaskRes.output, originalContent);
-        } catch (crewErr) {
-          logger.error(`Crew execution failed for issue ${issue.key}: ${crewErr.message}`);
-          // Do not count an attempt if fixer failed before test
+        if (!correctedContent) {
+          logger.error(`Failed to get valid model output for issue ${issue.key} after ${maxModelAttempts} attempts. Resetting stage to fetched.`);
           issue.stage = 'fetched';
           checkpointManager.save(checkpoint);
           continue;
@@ -325,20 +378,10 @@ Return ONLY the full corrected file content with no markdown and no explanation.
         issue.stage = 'testing';
         checkpointManager.save(checkpoint);
 
-        logger.info(`Tester: Running npm test for issue ${issue.key} on file ${issue.file}...`);
+        logger.info(`Tester: Running test execution for issue ${issue.key} on file ${issue.file}...`);
+        const testResult = runTester(rootDir, logger);
 
-        const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-        const cleanEnv = { ...process.env };
-        delete cleanEnv.GEMINI_API_KEY;
-
-        const testResult = spawnSync(npmCmd, ['test'], {
-          cwd: path.join(rootDir, 'demo-app'),
-          env: cleanEnv,
-          timeout: 60000,
-          encoding: 'utf8'
-        });
-
-        // Check if spawn failed (error set, ENOENT, or timeout)
+        // Check if spawn itself failed (error set, ENOENT, or timeout)
         if (testResult.error || testResult.signal) {
           spawnFailCount++;
           logger.error(`Spawn failed or timed out (error: ${testResult.error}, signal: ${testResult.signal}). Restoring file.`);
@@ -356,15 +399,10 @@ Return ONLY the full corrected file content with no markdown and no explanation.
           continue;
         }
 
-        // Log exit status, signal, error, and last 15 lines of output (redacted)
-        const outputLines = (testResult.stdout + '\n' + testResult.stderr).split(/\r?\n/).filter(Boolean);
-        const last15 = outputLines.slice(-15).join('\n');
-        logger.info(`npm test result - status: ${testResult.status}, signal: ${testResult.signal}, error: ${testResult.error}\nLast 15 lines of test output:\n${redactOutput(last15)}`);
-
-        // Count an attempt only after real npm test failed
+        // Count an attempt only after real npm test failure
         issue.attempts++;
 
-        if (testResult.status === 0) {
+        if (testResult.passed) {
           const cleanKey = sanitizeIssueKey(issue.key);
           const commitMsg = `Fix SonarCloud issue ${cleanKey}`;
           logger.info(`Tests passed for issue ${issue.key}. Staging and committing locally.`);
@@ -374,7 +412,7 @@ Return ONLY the full corrected file content with no markdown and no explanation.
           
           issue.stage = 'committed';
           checkpointManager.save(checkpoint);
-          updateReporterReport(checkpoint);
+          updateReporterReport(checkpoint, testResult);
         } else {
           logger.warn(`Tests failed for issue ${issue.key}. Restoring file ${issue.file}...`);
           spawnSync('git', ['checkout', '--', issue.file], { cwd: rootDir });
@@ -396,7 +434,7 @@ Return ONLY the full corrected file content with no markdown and no explanation.
   logger.info('Tech Debt Crew run finished.');
 }
 
-function updateReporterReport(checkpoint) {
+function updateReporterReport(checkpoint, testResult) {
   const rootDir = path.join(__dirname, '../..');
   const reportPath = path.join(rootDir, 'report.md');
   const committedIssues = (checkpoint.issues || []).filter(i => i.stage === 'committed');
@@ -407,12 +445,13 @@ Generated at: ${new Date().toISOString()}
 
 ## Summary of Fixed Issues
 Total Fixed: ${committedIssues.length}
+Last Test Status: Passed (Exit status ${testResult.status})
 
 ${committedIssues.map(i => `- **${i.key}** (${i.severity}): ${i.message} [File: \`${i.file}\`]`).join('\n')}
 `;
 
   fs.writeFileSync(reportPath, content, 'utf8');
-  logger.info('Reporter: Updated report.md successfully.');
+  logger.info('Reporter: Updated report.md successfully with test results.');
 }
 
 if (require.main === module) {
