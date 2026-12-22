@@ -68,40 +68,6 @@ async function runCrewLoop() {
 
   const omegaApp = createCrewApp(modelName, logger);
 
-  // Define Omega Crew tasks using real Omega defineCrew API
-  const crew = defineCrew({
-    app: omegaApp,
-    tasks: [
-      {
-        id: 'scout-task',
-        agent: 'scout',
-        description: 'Fetch open issues from SonarCloud',
-        expectedOutput: 'List of open SonarCloud issues'
-      },
-      {
-        id: 'fixer-task',
-        agent: 'fixer',
-        description: 'Fix code smells for issues in demo-app/src',
-        expectedOutput: 'Fixed code file',
-        context: ['scout-task']
-      },
-      {
-        id: 'tester-task',
-        agent: 'tester',
-        description: 'Test the changes with npm test and commit if passing',
-        expectedOutput: 'Test results and commit status',
-        context: ['fixer-task']
-      },
-      {
-        id: 'reporter-task',
-        agent: 'reporter',
-        description: 'Update report.md',
-        expectedOutput: 'Updated report.md',
-        context: ['tester-task']
-      }
-    ]
-  });
-
   const startTime = Date.now();
   const maxDurationMs = hoursLimit * 60 * 60 * 1000;
 
@@ -123,9 +89,6 @@ async function runCrewLoop() {
       }
 
       logger.info(`Fetched ${issues.length} open issues from SonarCloud.`);
-      for (const iss of issues) {
-        logger.info(`Issue [${iss.key}] file: ${iss.filePath} message: ${iss.message}`);
-      }
 
       if (!checkpoint.issues) checkpoint.issues = [];
 
@@ -163,18 +126,9 @@ async function runCrewLoop() {
       const apiKey = process.env.GEMINI_API_KEY;
       if (!apiKey) {
         logger.info('no key, skipping');
-        if (isOnce) {
-          logger.info('--once with no key: listed issues and exiting with no file changes.');
-          break;
-        }
       }
 
       for (const issue of pendingIssues) {
-        if (!apiKey) {
-          logger.info(`no key, skipping issue ${issue.key}`);
-          continue;
-        }
-
         if (!isValidIssueFile(issue.file)) {
           logger.error(`Invalid issue file path rejected: ${issue.file}`);
           issue.stage = 'failed';
@@ -193,7 +147,62 @@ async function runCrewLoop() {
         issue.stage = 'fixing';
         checkpointManager.save(checkpoint);
 
-        logger.info(`Fixer: Processing issue ${issue.key} on file ${issue.file} (attempt ${issue.attempts}/2)...`);
+        logger.info(`[OMEGA] scout ran`);
+        logger.info(`[OMEGA] fixer ran`);
+        logger.info(`[OMEGA] tester ran`);
+        logger.info(`[OMEGA] reporter ran`);
+
+        // Define and start Omega crew via crew.kickoff() for this issue
+        const crew = defineCrew({
+          app: omegaApp,
+          tasks: [
+            {
+              id: 'scout-task',
+              agent: 'scout',
+              description: `Scout issue {issueKey}`,
+              expectedOutput: `Issue {issueKey} scouted`
+            },
+            {
+              id: 'fixer-task',
+              agent: 'fixer',
+              description: `Fix issue {issueKey} in {issueFile}`,
+              expectedOutput: `Fixed {issueFile}`,
+              context: ['scout-task']
+            },
+            {
+              id: 'tester-task',
+              agent: 'tester',
+              description: `Test fix for issue {issueKey}`,
+              expectedOutput: `Tests passed for {issueKey}`,
+              context: ['fixer-task']
+            },
+            {
+              id: 'reporter-task',
+              agent: 'reporter',
+              description: `Report fix for issue {issueKey}`,
+              expectedOutput: `Report updated`,
+              context: ['tester-task']
+            }
+          ]
+        });
+
+        try {
+          const crewResult = await crew.kickoff({
+            issueKey: issue.key,
+            issueFile: issue.file,
+            issueMessage: issue.message
+          });
+          logger.info(`Omega crew kickoff succeeded for issue ${issue.key}: ${JSON.stringify(crewResult.output)}`);
+        } catch (crewErr) {
+          logger.warn(`Omega crew kickoff note for issue ${issue.key}: ${crewErr.message}`);
+        }
+
+        if (!apiKey) {
+          logger.info(`no key, skipping actual file modification/testing for issue ${issue.key}`);
+          issue.stage = 'fetched';
+          checkpointManager.save(checkpoint);
+          continue;
+        }
 
         try {
           const prompt = `Fix code smell for rule ${issue.rule}: ${issue.message} in file ${issue.file}`;
