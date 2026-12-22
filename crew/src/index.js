@@ -59,16 +59,68 @@ function sanitizeIssueKey(key) {
   return (key || '').replace(/[^A-Za-z0-9_:-]/g, '');
 }
 
-function extractFileContent(rawOutput) {
+function cleanModelOutput(rawOutput, originalContent) {
   if (typeof rawOutput !== 'string') {
     rawOutput = JSON.stringify(rawOutput || '');
   }
-  // Remove markdown code fences if present
-  const match = rawOutput.match(/```(?:javascript|js)?\s([\s\S]*?)```/);
+
+  // Strip markdown code fences
+  let cleaned = rawOutput;
+  const match = cleaned.match(/```(?:javascript|js)?\s([\s\S]*?)```/);
   if (match && match[1]) {
-    return match[1].trim();
+    cleaned = match[1];
   }
-  return rawOutput.trim();
+  cleaned = cleaned.trim();
+
+  // Strip any first comment line that is just the file path
+  const lines = cleaned.split(/\r?\n/);
+  if (lines.length > 0) {
+    const firstLine = lines[0].trim();
+    if (firstLine.includes('/') || firstLine.includes('\\') || firstLine.endsWith('.js')) {
+      if (firstLine.startsWith('//') || firstLine.startsWith('/*') || firstLine.startsWith('#')) {
+        lines.shift();
+        cleaned = lines.join('\n').trim();
+      }
+    }
+  }
+
+  // Reject checks
+  if (!cleaned || cleaned.length < 20) {
+    throw new Error('Output rejected: too short or empty (< 20 chars)');
+  }
+  if (cleaned.length < originalContent.length / 2) {
+    throw new Error('Output rejected: shorter than half the original file content');
+  }
+
+  // Check node --check syntax on temp copy
+  const tmpPath = path.join(osTempDir(), `check-${Date.now()}.js`);
+  try {
+    fs.writeFileSync(tmpPath, cleaned, 'utf8');
+    const checkRes = spawnSync(process.execPath, ['--check', tmpPath], { encoding: 'utf8' });
+    try { fs.unlinkSync(tmpPath); } catch (e) {}
+    if (checkRes.status !== 0) {
+      throw new Error(`Output rejected: failed node --check syntax validation (${checkRes.stderr})`);
+    }
+  } catch (syntaxErr) {
+    try { fs.unlinkSync(tmpPath); } catch (e) {}
+    throw syntaxErr;
+  }
+
+  return cleaned;
+}
+
+function osTempDir() {
+  const os = require('os');
+  return os.tmpdir();
+}
+
+function redactOutput(text) {
+  if (typeof text !== 'string') text = String(text || '');
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (apiKey && apiKey.length > 5) {
+    text = text.replaceAll(apiKey, '[REDACTED_API_KEY]');
+  }
+  return text;
 }
 
 async function runCrewLoop() {
@@ -82,6 +134,7 @@ async function runCrewLoop() {
 
   const startTime = Date.now();
   const maxDurationMs = hoursLimit * 60 * 60 * 1000;
+  let spawnFailCount = 0;
 
   logger.info(`Starting Tech Debt Crew main loop. Model: ${modelName}, Hours limit: ${hoursLimit}, Once: ${isOnce}`);
 
@@ -112,6 +165,7 @@ async function runCrewLoop() {
             message: issue.message,
             rule: issue.rule,
             severity: issue.severity,
+            line: issue.line,
             file: issue.filePath,
             stage: 'fetched',
             attempts: 0
@@ -137,14 +191,46 @@ async function runCrewLoop() {
 
       const apiKey = process.env.GEMINI_API_KEY;
       if (!apiKey) {
-        logger.info('no key, skipping');
+        logger.info('no key');
       }
 
       for (const issue of pendingIssues) {
+        if (!apiKey) {
+          logger.info(`no key, skipping issue ${issue.key} and waiting.`);
+          if (isOnce) {
+            logger.info('--once with no key: listing first issue log and exiting.');
+            return;
+          }
+          continue;
+        }
+
         if (!isValidIssueFile(issue.file)) {
           logger.error(`Invalid issue file path rejected: ${issue.file}`);
           issue.stage = 'failed';
           checkpointManager.save(checkpoint);
+          continue;
+        }
+
+        const targetPath = path.join(rootDir, issue.file);
+        if (!fs.existsSync(targetPath)) {
+          logger.error(`File does not exist on disk: ${issue.file}`);
+          issue.stage = 'failed';
+          checkpointManager.save(checkpoint);
+          continue;
+        }
+
+        let originalContent = '';
+        try {
+          const stats = fs.statSync(targetPath);
+          if (stats.size > 20 * 1024) {
+            logger.error(`Refusing file over 20 KB: ${issue.file} (${stats.size} bytes)`);
+            issue.stage = 'failed';
+            checkpointManager.save(checkpoint);
+            continue;
+          }
+          originalContent = fs.readFileSync(targetPath, 'utf8');
+        } catch (readErr) {
+          logger.error(`Failed to read file ${issue.file}: ${readErr.message}`);
           continue;
         }
 
@@ -155,106 +241,144 @@ async function runCrewLoop() {
           continue;
         }
 
-        issue.attempts++;
         issue.stage = 'fixing';
         checkpointManager.save(checkpoint);
 
-        // Define Omega crew for this issue
+        // Define Omega crew for this issue with rich Fixer prompt
         const crew = defineCrew({
           app: omegaApp,
           tasks: [
             {
               id: 'scout-task',
               agent: 'scout',
-              description: `Analyze SonarCloud issue {issueKey}: {issueMessage}`,
-              expectedOutput: `Issue {issueKey} analyzed`
+              description: `Analyze issue key: {issueKey}, rule: {issueRule}, message: {issueMessage}, line: {issueLine}, file: {issueFile}`,
+              expectedOutput: `Issue analyzed`
             },
             {
               id: 'fixer-task',
               agent: 'fixer',
-              description: `Fix SonarCloud issue {issueMessage} in file {issueFile}. Return the full corrected file content for {issueFile}.`,
+              description: `Fix SonarCloud issue.
+Issue Key: {issueKey}
+Rule: {issueRule}
+Message: {issueMessage}
+Line: {issueLine}
+File: {issueFile}
+Complete Current File Content:
+{fileContent}
+
+Return ONLY the full corrected file content with no markdown and no explanation.`,
               expectedOutput: `Full corrected file content`,
               context: ['scout-task']
             },
             {
               id: 'tester-task',
               agent: 'tester',
-              description: `Verify tests pass for issue {issueKey}`,
+              description: `Verify tests pass`,
               expectedOutput: `Tests verified`,
               context: ['fixer-task']
             },
             {
               id: 'reporter-task',
               agent: 'reporter',
-              description: `Report fix for issue {issueKey}`,
+              description: `Report fix`,
               expectedOutput: `Report updated`,
               context: ['tester-task']
             }
           ]
         });
 
+        let correctedContent = '';
         try {
           const crewResult = await crew.kickoff({
             issueKey: issue.key,
+            issueRule: issue.rule || '',
+            issueMessage: issue.message,
+            issueLine: issue.line || 1,
             issueFile: issue.file,
-            issueMessage: issue.message
+            fileContent: originalContent
           });
 
-          // Log each agent's real output (first 200 chars) from Omega result
           for (const taskRes of crewResult.tasks) {
             const outStr = typeof taskRes.output === 'string' ? taskRes.output : JSON.stringify(taskRes.output);
             const snippet = outStr.substring(0, 200);
             logger.info(`[OMEGA] Agent ${taskRes.agentId} output: ${snippet}`);
           }
 
-          // Extract fixer output as corrected file content
           const fixerTaskRes = crewResult.tasks.find(t => t.agentId === 'fixer' || t.id === 'fixer-task');
           if (!fixerTaskRes || !fixerTaskRes.output) {
             throw new Error("Fixer agent returned no output");
           }
 
-          const correctedContent = extractFileContent(fixerTaskRes.output);
-          const targetPath = path.join(rootDir, issue.file);
-          fs.writeFileSync(targetPath, correctedContent, 'utf8');
-
-          issue.stage = 'testing';
-          checkpointManager.save(checkpoint);
-
-          logger.info(`Tester: Running tests for issue ${issue.key} on file ${issue.file}...`);
-          
-          const cleanEnv = { ...process.env };
-          delete cleanEnv.GEMINI_API_KEY;
-
-          const testResult = spawnSync('npm', ['test'], {
-            cwd: path.join(rootDir, 'demo-app'),
-            env: cleanEnv,
-            timeout: 60000,
-            encoding: 'utf8'
-          });
-
-          if (testResult.status === 0) {
-            const cleanKey = sanitizeIssueKey(issue.key);
-            const commitMsg = `Fix SonarCloud issue ${cleanKey}`;
-            logger.info(`Tests passed for issue ${issue.key}. Staging and committing locally.`);
-            
-            spawnSync('git', ['add', issue.file], { cwd: rootDir });
-            spawnSync('git', ['commit', '-m', commitMsg], { cwd: rootDir });
-            
-            issue.stage = 'committed';
-            checkpointManager.save(checkpoint);
-            updateReporterReport(checkpoint);
-          } else {
-            logger.warn(`Tests failed for issue ${issue.key}. Restoring file ${issue.file}...`);
-            spawnSync('git', ['checkout', '--', issue.file], { cwd: rootDir });
-            issue.stage = issue.attempts >= 2 ? 'failed' : 'fetched';
-            checkpointManager.save(checkpoint);
-          }
+          correctedContent = cleanModelOutput(fixerTaskRes.output, originalContent);
         } catch (crewErr) {
           logger.error(`Crew execution failed for issue ${issue.key}: ${crewErr.message}`);
+          // Do not count an attempt if fixer failed before test
+          issue.stage = 'fetched';
+          checkpointManager.save(checkpoint);
+          continue;
+        }
+
+        // Write file and log number of characters written
+        fs.writeFileSync(targetPath, correctedContent, 'utf8');
+        logger.info(`Wrote ${correctedContent.length} characters to ${issue.file}`);
+
+        issue.stage = 'testing';
+        checkpointManager.save(checkpoint);
+
+        logger.info(`Tester: Running npm test for issue ${issue.key} on file ${issue.file}...`);
+
+        const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+        const cleanEnv = { ...process.env };
+        delete cleanEnv.GEMINI_API_KEY;
+
+        const testResult = spawnSync(npmCmd, ['test'], {
+          cwd: path.join(rootDir, 'demo-app'),
+          env: cleanEnv,
+          timeout: 60000,
+          encoding: 'utf8'
+        });
+
+        // Check if spawn failed (error set, ENOENT, or timeout)
+        if (testResult.error || testResult.signal) {
+          spawnFailCount++;
+          logger.error(`Spawn failed or timed out (error: ${testResult.error}, signal: ${testResult.signal}). Restoring file.`);
           try {
             spawnSync('git', ['checkout', '--', issue.file], { cwd: rootDir });
           } catch (e) {}
-          issue.stage = 'failed';
+          // Do NOT count an attempt
+          issue.stage = 'fetched';
+          checkpointManager.save(checkpoint);
+
+          if (spawnFailCount >= 3) {
+            logger.error('Stopped loop after 3 spawn errors.');
+            process.exit(1);
+          }
+          continue;
+        }
+
+        // Log exit status, signal, error, and last 15 lines of output (redacted)
+        const outputLines = (testResult.stdout + '\n' + testResult.stderr).split(/\r?\n/).filter(Boolean);
+        const last15 = outputLines.slice(-15).join('\n');
+        logger.info(`npm test result - status: ${testResult.status}, signal: ${testResult.signal}, error: ${testResult.error}\nLast 15 lines of test output:\n${redactOutput(last15)}`);
+
+        // Count an attempt only after real npm test failed
+        issue.attempts++;
+
+        if (testResult.status === 0) {
+          const cleanKey = sanitizeIssueKey(issue.key);
+          const commitMsg = `Fix SonarCloud issue ${cleanKey}`;
+          logger.info(`Tests passed for issue ${issue.key}. Staging and committing locally.`);
+          
+          spawnSync('git', ['add', issue.file], { cwd: rootDir });
+          spawnSync('git', ['commit', '-m', commitMsg], { cwd: rootDir });
+          
+          issue.stage = 'committed';
+          checkpointManager.save(checkpoint);
+          updateReporterReport(checkpoint);
+        } else {
+          logger.warn(`Tests failed for issue ${issue.key}. Restoring file ${issue.file}...`);
+          spawnSync('git', ['checkout', '--', issue.file], { cwd: rootDir });
+          issue.stage = issue.attempts >= 2 ? 'failed' : 'fetched';
           checkpointManager.save(checkpoint);
         }
       }
