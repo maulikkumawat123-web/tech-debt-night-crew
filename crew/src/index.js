@@ -168,6 +168,17 @@ async function runCrewLoop() {
   const checkpoint = checkpointManager.load();
   checkpointManager.restoreHalfFixedFiles(checkpoint);
 
+  // Log startup resume status
+  const issues = checkpoint.issues || [];
+  if (issues.length === 0) {
+    logger.info('Fresh start');
+  } else {
+    const committedCount = issues.filter(i => i.stage === 'committed').length;
+    const failedCount = issues.filter(i => i.stage === 'failed').length;
+    const pendingCount = issues.filter(i => i.stage !== 'committed' && i.stage !== 'failed').length;
+    logger.info(`Resuming from checkpoint: ${committedCount} committed, ${failedCount} failed, ${pendingCount} pending`);
+  }
+
   const omegaApp = createCrewApp(modelName, logger);
 
   const startTime = Date.now();
@@ -178,24 +189,24 @@ async function runCrewLoop() {
 
   while (true) {
     if (Date.now() - startTime > maxDurationMs) {
-      logger.info('Reached hours limit. Exiting main loop.');
+      logger.info('Reached hours limit. Exiting main loopتازگی.');
       break;
     }
 
     try {
       logger.info('Scout: Fetching open issues from SonarCloud...');
-      let issues = [];
+      let sonarIssues = [];
       try {
-        issues = await fetchSonarCloudIssues(logger);
+        sonarIssues = await fetchSonarCloudIssues(logger);
       } catch (err) {
         logger.error(`Error fetching issues: ${err.message}`);
       }
 
-      logger.info(`Fetched ${issues.length} open issues from SonarCloud.`);
+      logger.info(`Fetched ${sonarIssues.length} open issues from SonarCloud.`);
 
       if (!checkpoint.issues) checkpoint.issues = [];
 
-      for (const issue of issues) {
+      for (const issue of sonarIssues) {
         let existing = checkpoint.issues.find(i => i.key === issue.key);
         if (!existing) {
           checkpoint.issues.push({
@@ -206,13 +217,32 @@ async function runCrewLoop() {
             line: issue.line,
             file: issue.filePath,
             stage: 'fetched',
-            attempts: 0
+            attempts: 0,
+            retries: 0,
+            lastFailureOutput: null
           });
         }
       }
       checkpointManager.save(checkpoint);
 
-      const pendingIssues = checkpoint.issues.filter(i => i.stage === 'fetched' || i.stage === 'fixing' || i.stage === 'testing');
+      let pendingIssues = checkpoint.issues.filter(i => i.stage === 'fetched' || i.stage === 'fixing' || i.stage === 'testing');
+
+      // If queue is otherwise empty, check if there are failed issues with retries < 3
+      if (pendingIssues.length === 0) {
+        const failedEligible = checkpoint.issues.filter(i => i.stage === 'failed' && (i.retries || 0) < 3);
+        if (failedEligible.length > 0) {
+          logger.info(`Queue empty. Retrying ${failedEligible.length} failed issues (retry count < 3). Waiting 30 minutes before retry...`);
+          if (!isOnce) {
+            await sleep(30 * 60 * 1000);
+          }
+          for (const fi of failedEligible) {
+            fi.retries = (fi.retries || 0) + 1;
+            fi.stage = 'fetched';
+            checkpointManager.save(checkpoint);
+          }
+          pendingIssues = checkpoint.issues.filter(i => i.stage === 'fetched');
+        }
+      }
 
       if (pendingIssues.length === 0) {
         logger.info('No pending issues found. Queue is empty.');
@@ -257,6 +287,11 @@ async function runCrewLoop() {
           continue;
         }
 
+        // Run git checkout on that single file before each attempt/retry
+        try {
+          spawnSync('git', ['checkout', '--', issue.file], { cwd: rootDir, stdio: 'ignore' });
+        } catch (e) {}
+
         let originalContent = '';
         try {
           const stats = fs.statSync(targetPath);
@@ -272,17 +307,15 @@ async function runCrewLoop() {
           continue;
         }
 
-        if (issue.attempts >= 2) {
-          issue.stage = 'failed';
-          checkpointManager.save(checkpoint);
-          logger.warn(`Issue ${issue.key} exceeded max attempts (2). Marked as failed.`);
-          continue;
-        }
-
         issue.stage = 'fixing';
         checkpointManager.save(checkpoint);
 
-        // Fixer output collection with up to 3 retries (20s wait) for rejected/incomplete output without counting issue attempt
+        // Build Fixer prompt including previous test failure output if retrying
+        let fixerPromptExtra = '';
+        if (issue.lastFailureOutput) {
+          fixerPromptExtra = `\n\nPrevious test failure output:\n${issue.lastFailureOutput}\nyour previous fix broke these tests; keep the original behaviour`;
+        }
+
         let correctedContent = null;
         let modelAttempts = 0;
         const maxModelAttempts = 3;
@@ -310,6 +343,7 @@ Line: {issueLine}
 File: {issueFile}
 Complete Current File Content:
 {fileContent}
+{fixerPromptExtra}
 
 Return ONLY the full corrected file content with no markdown and no explanation.`,
                   expectedOutput: `Full corrected file content`,
@@ -339,6 +373,7 @@ Return ONLY the full corrected file content with no markdown and no explanation.
               issueLine: issue.line || 1,
               issueFile: issue.file,
               fileContent: originalContent,
+              fixerPromptExtra: fixerPromptExtra,
               testStatus: 'Pending test execution',
               changeSummary: `Applied fix for ${issue.key}`
             });
@@ -401,6 +436,7 @@ Return ONLY the full corrected file content with no markdown and no explanation.
 
         // Count an attempt only after real npm test failure
         issue.attempts++;
+        checkpointManager.save(checkpoint);
 
         if (testResult.passed) {
           const cleanKey = sanitizeIssueKey(issue.key);
@@ -411,12 +447,14 @@ Return ONLY the full corrected file content with no markdown and no explanation.
           spawnSync('git', ['commit', '-m', commitMsg], { cwd: rootDir });
           
           issue.stage = 'committed';
+          issue.lastFailureOutput = null;
           checkpointManager.save(checkpoint);
           updateReporterReport(checkpoint, testResult);
         } else {
           logger.warn(`Tests failed for issue ${issue.key}. Restoring file ${issue.file}...`);
+          issue.lastFailureOutput = testResult.last15;
           spawnSync('git', ['checkout', '--', issue.file], { cwd: rootDir });
-          issue.stage = issue.attempts >= 2 ? 'failed' : 'fetched';
+          issue.stage = 'failed';
           checkpointManager.save(checkpoint);
         }
       }

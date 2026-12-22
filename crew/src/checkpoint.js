@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { spawnSync } = require('child_process');
 
 class CheckpointManager {
   constructor() {
@@ -13,7 +13,15 @@ class CheckpointManager {
     }
     try {
       const data = fs.readFileSync(this.filePath, 'utf8');
-      return JSON.parse(data);
+      const parsed = JSON.parse(data);
+      if (parsed && Array.isArray(parsed.issues)) {
+        for (const iss of parsed.issues) {
+          if (typeof iss.retries !== 'number') {
+            iss.retries = 0;
+          }
+        }
+      }
+      return parsed;
     } catch (e) {
       return { issues: [] };
     }
@@ -27,11 +35,11 @@ class CheckpointManager {
 
   restoreHalfFixedFiles(state) {
     if (!state || !state.issues) return;
+    const rootDir = path.join(__dirname, '../..');
     for (const issue of state.issues) {
-      // If stage was fixing or testing, the file might be half-fixed
       if ((issue.stage === 'fixing' || issue.stage === 'testing') && issue.file) {
         try {
-          execSync(`git checkout -- "${issue.file}"`, { stdio: 'ignore', cwd: path.join(__dirname, '../..') });
+          spawnSync('git', ['checkout', '--', issue.file], { cwd: rootDir, stdio: 'ignore' });
         } catch (e) {}
         issue.stage = 'fetched';
       }
