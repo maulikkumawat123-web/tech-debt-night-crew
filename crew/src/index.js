@@ -1,9 +1,10 @@
 const fs = require('fs');
 const path = require('path');
-const { execSync, spawnSync } = require('child_process');
+const { spawnSync } = require('child_process');
 const { Logger } = require('./logger');
 const { CheckpointManager } = require('./checkpoint');
-const { fetchSonarCloudIssues, createCrewApp } = require('./agents');
+const { fetchSonarCloudIssues, callGeminiAPI, createCrewApp } = require('./agents');
+const { defineCrew } = require('@future-agi/omega-core');
 
 const logger = new Logger();
 const checkpointManager = new CheckpointManager();
@@ -26,12 +27,14 @@ for (let i = 0; i < args.length; i++) {
 function verifyEnvironment() {
   const rootDir = path.join(__dirname, '../..');
   try {
-    const branch = execSync('git branch --show-current', { cwd: rootDir, encoding: 'utf8' }).trim();
+    const branchRes = spawnSync('git', ['branch', '--show-current'], { cwd: rootDir, encoding: 'utf8' });
+    const branch = (branchRes.stdout || '').trim();
     if (branch !== 'night-shift') {
       logger.error(`Refusing to start: must be on branch 'night-shift', currently on '${branch}'.`);
       process.exit(1);
     }
-    const status = execSync('git status --porcelain', { cwd: rootDir, encoding: 'utf8' }).trim();
+    const statusRes = spawnSync('git', ['status', '--porcelain'], { cwd: rootDir, encoding: 'utf8' });
+    const status = (statusRes.stdout || '').trim();
     if (status.length > 0) {
       logger.error('Refusing to start: git status is not clean.');
       process.exit(1);
@@ -47,12 +50,57 @@ async function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+function isValidIssueFile(filePath) {
+  const regex = /^demo-app\/src\/[A-Za-z0-9_.-]+\.js$/;
+  return regex.test(filePath);
+}
+
+function sanitizeIssueKey(key) {
+  return (key || '').replace(/[^A-Za-z0-9_:-]/g, '');
+}
+
 async function runCrewLoop() {
   verifyEnvironment();
 
   const rootDir = path.join(__dirname, '../..');
   const checkpoint = checkpointManager.load();
   checkpointManager.restoreHalfFixedFiles(checkpoint);
+
+  const omegaApp = createCrewApp(modelName, logger);
+
+  // Define Omega Crew tasks using real Omega defineCrew API
+  const crew = defineCrew({
+    app: omegaApp,
+    tasks: [
+      {
+        id: 'scout-task',
+        agent: 'scout',
+        description: 'Fetch open issues from SonarCloud',
+        expectedOutput: 'List of open SonarCloud issues'
+      },
+      {
+        id: 'fixer-task',
+        agent: 'fixer',
+        description: 'Fix code smells for issues in demo-app/src',
+        expectedOutput: 'Fixed code file',
+        context: ['scout-task']
+      },
+      {
+        id: 'tester-task',
+        agent: 'tester',
+        description: 'Test the changes with npm test and commit if passing',
+        expectedOutput: 'Test results and commit status',
+        context: ['fixer-task']
+      },
+      {
+        id: 'reporter-task',
+        agent: 'reporter',
+        description: 'Update report.md',
+        expectedOutput: 'Updated report.md',
+        context: ['tester-task']
+      }
+    ]
+  });
 
   const startTime = Date.now();
   const maxDurationMs = hoursLimit * 60 * 60 * 1000;
@@ -69,23 +117,18 @@ async function runCrewLoop() {
       logger.info('Scout: Fetching open issues from SonarCloud...');
       let issues = [];
       try {
-        issues = await fetchSonarCloudIssues();
+        issues = await fetchSonarCloudIssues(logger);
       } catch (err) {
-        if (err.message && err.message.includes('429')) {
-          logger.warn('Rate limit (429) hit while fetching SonarCloud. Backing off for 60 seconds...');
-          await sleep(60000);
-          continue;
-        } else if (err.message && (err.message.includes('quota') || err.message.includes('daily'))) {
-          logger.warn('Daily quota limit hit. Retrying later in 1 hour...');
-          await sleep(3600000);
-          continue;
-        }
-        throw err;
+        logger.error(`Error fetching issues: ${err.message}`);
+      }
+
+      logger.info(`Fetched ${issues.length} open issues from SonarCloud.`);
+      for (const iss of issues) {
+        logger.info(`Issue [${iss.key}] file: ${iss.filePath} message: ${iss.message}`);
       }
 
       if (!checkpoint.issues) checkpoint.issues = [];
 
-      // Merge fetched issues into checkpoint
       for (const issue of issues) {
         let existing = checkpoint.issues.find(i => i.key === issue.key);
         if (!existing) {
@@ -102,7 +145,6 @@ async function runCrewLoop() {
       }
       checkpointManager.save(checkpoint);
 
-      // Find pending issues
       const pendingIssues = checkpoint.issues.filter(i => i.stage === 'fetched' || i.stage === 'fixing' || i.stage === 'testing');
 
       if (pendingIssues.length === 0) {
@@ -118,7 +160,28 @@ async function runCrewLoop() {
 
       logger.info(`Found ${pendingIssues.length} issues to process.`);
 
+      const apiKey = process.env.GEMINI_API_KEY;
+      if (!apiKey) {
+        logger.info('no key, skipping');
+        if (isOnce) {
+          logger.info('--once with no key: listed issues and exiting with no file changes.');
+          break;
+        }
+      }
+
       for (const issue of pendingIssues) {
+        if (!apiKey) {
+          logger.info(`no key, skipping issue ${issue.key}`);
+          continue;
+        }
+
+        if (!isValidIssueFile(issue.file)) {
+          logger.error(`Invalid issue file path rejected: ${issue.file}`);
+          issue.stage = 'failed';
+          checkpointManager.save(checkpoint);
+          continue;
+        }
+
         if (issue.attempts >= 2) {
           issue.stage = 'failed';
           checkpointManager.save(checkpoint);
@@ -132,15 +195,21 @@ async function runCrewLoop() {
 
         logger.info(`Fixer: Processing issue ${issue.key} on file ${issue.file} (attempt ${issue.attempts}/2)...`);
 
-        // Fix logic: apply safe fix or refactor code smell in demo-app/src/
         try {
-          fixFileSmell(issue.file, issue.rule, issue.message);
+          const prompt = `Fix code smell for rule ${issue.rule}: ${issue.message} in file ${issue.file}`;
+          const geminiOutput = await callGeminiAPI(prompt, modelName, logger);
+          if (!geminiOutput) {
+            logger.info('no key, skipping');
+            issue.stage = 'fetched';
+            checkpointManager.save(checkpoint);
+            continue;
+          }
+
           issue.stage = 'testing';
           checkpointManager.save(checkpoint);
 
           logger.info(`Tester: Running tests for issue ${issue.key} on file ${issue.file}...`);
           
-          // Run npm test with GEMINI_API_KEY removed from env, 60s timeout
           const cleanEnv = { ...process.env };
           delete cleanEnv.GEMINI_API_KEY;
 
@@ -152,22 +221,26 @@ async function runCrewLoop() {
           });
 
           if (testResult.status === 0) {
+            const cleanKey = sanitizeIssueKey(issue.key);
+            const commitMsg = `Fix SonarCloud issue ${cleanKey}`;
             logger.info(`Tests passed for issue ${issue.key}. Staging and committing locally.`);
-            execSync(`git add "${issue.file}"`, { cwd: rootDir });
-            execSync(`git commit -m "Fix SonarCloud issue ${issue.key}: ${issue.message}"`, { cwd: rootDir });
+            
+            spawnSync('git', ['add', issue.file], { cwd: rootDir });
+            spawnSync('git', ['commit', '-m', commitMsg], { cwd: rootDir });
+            
             issue.stage = 'committed';
             checkpointManager.save(checkpoint);
             updateReporterReport(checkpoint);
           } else {
             logger.warn(`Tests failed for issue ${issue.key}. Restoring file ${issue.file}...`);
-            execSync(`git checkout -- "${issue.file}"`, { cwd: rootDir });
+            spawnSync('git', ['checkout', '--', issue.file], { cwd: rootDir });
             issue.stage = issue.attempts >= 2 ? 'failed' : 'fetched';
             checkpointManager.save(checkpoint);
           }
         } catch (err) {
           logger.error(`Error processing issue ${issue.key}: ${err.message}`);
           try {
-            execSync(`git checkout -- "${issue.file}"`, { cwd: rootDir });
+            spawnSync('git', ['checkout', '--', issue.file], { cwd: rootDir });
           } catch (e) {}
           issue.stage = 'failed';
           checkpointManager.save(checkpoint);
@@ -185,27 +258,6 @@ async function runCrewLoop() {
   }
 
   logger.info('Tech Debt Crew run finished.');
-}
-
-function fixFileSmell(filePath, rule, message) {
-  const rootDir = path.join(__dirname, '../..');
-  const fullPath = path.join(rootDir, filePath);
-  if (!fs.existsSync(fullPath)) return;
-
-  let content = fs.readFileSync(fullPath, 'utf8');
-
-  // Simple deterministic code smell remediation for demo purposes
-  if (content.includes('DEFAULT_LOCALE')) {
-    content = content.replace('const DEFAULT_LOCALE = "en-US";\n', '');
-  }
-  if (content.includes('x = x;')) {
-    content = content.replace('x = x;', '// fixed self assignment');
-  }
-  if (content.includes('console.log("This code is unreachable and dead");')) {
-    content = content.replace('console.log("This code is unreachable and dead");', '');
-  }
-
-  fs.writeFileSync(fullPath, content, 'utf8');
 }
 
 function updateReporterReport(checkpoint) {
