@@ -1,6 +1,5 @@
 const { createOmega, agent, defineCrew } = require('@future-agi/omega-core');
 const https = require('https');
-const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
@@ -98,33 +97,67 @@ function callGeminiAPI(prompt, modelName, logger) {
   });
 }
 
+function createGeminiModelProvider(modelName, logger) {
+  return {
+    id: modelName,
+    supports: ["text"],
+    generate: async (request) => {
+      const apiKey = process.env.GEMINI_API_KEY;
+      if (!apiKey) {
+        throw new Error("Missing GEMINI_API_KEY: no key, skipping");
+      }
+
+      const lastMessage = request.messages[request.messages.length - 1];
+      const promptText = typeof lastMessage?.content === 'string'
+        ? lastMessage.content
+        : JSON.stringify(lastMessage?.content || '');
+
+      const responseText = await callGeminiAPI(promptText, modelName, logger);
+      if (!responseText) {
+        throw new Error("Gemini API returned no content");
+      }
+
+      return {
+        content: responseText
+      };
+    }
+  };
+}
+
 function createCrewApp(modelName, logger) {
   const scoutAgent = agent({
     id: 'scout',
+    model: modelName,
     description: 'Scout agent that reads open issues from SonarCloud API',
-    instructions: 'Fetch and list open issues from SonarCloud for project maulikkumawat123-web_tech-debt-night-crew.'
+    instructions: 'Analyze the SonarCloud issue and prepare context.'
   });
 
   const fixerAgent = agent({
     id: 'fixer',
-    description: 'Fixer agent that fixes code smells in demo-app/src/ using Gemini API',
-    instructions: 'Analyze the given SonarCloud issue and apply a fix strictly inside demo-app/src/ files using Gemini API.'
+    model: modelName,
+    description: 'Fixer agent that fixes code smells in demo-app/src/ and returns the full corrected file content',
+    instructions: 'You are an expert JavaScript developer. Given a SonarCloud issue and target file path, read the file or understand its structure, and return the complete, valid, updated JavaScript file content that fixes the issue. Return ONLY the raw file content or markdown code block containing the fixed file content.'
   });
 
   const testerAgent = agent({
     id: 'tester',
-    description: 'Tester agent that runs npm test, manages git checkout and git add for the specific file',
-    instructions: 'Run npm test without GEMINI_API_KEY env var and with a 60s timeout. If tests fail, checkout the specific file. If tests pass, git add the specific file and commit locally.'
+    model: modelName,
+    description: 'Tester agent that verifies test results',
+    instructions: 'Verify that npm test passes for the fixed file.'
   });
 
   const reporterAgent = agent({
     id: 'reporter',
-    description: 'Reporter agent that writes and updates report.md',
-    instructions: 'Summarize all fixed issues into report.md.'
+    model: modelName,
+    description: 'Reporter agent that summarizes fixes into report.md',
+    instructions: 'Summarize the applied fix.'
   });
+
+  const geminiProvider = createGeminiModelProvider(modelName, logger);
 
   const app = createOmega({
     model: modelName || 'gemini-3.5-flash-lite',
+    providers: [geminiProvider],
     agents: [scoutAgent, fixerAgent, testerAgent, reporterAgent]
   });
 

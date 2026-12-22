@@ -3,7 +3,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { Logger } = require('./logger');
 const { CheckpointManager } = require('./checkpoint');
-const { fetchSonarCloudIssues, callGeminiAPI, createCrewApp } = require('./agents');
+const { fetchSonarCloudIssues, createCrewApp } = require('./agents');
 const { defineCrew } = require('@future-agi/omega-core');
 
 const logger = new Logger();
@@ -57,6 +57,18 @@ function isValidIssueFile(filePath) {
 
 function sanitizeIssueKey(key) {
   return (key || '').replace(/[^A-Za-z0-9_:-]/g, '');
+}
+
+function extractFileContent(rawOutput) {
+  if (typeof rawOutput !== 'string') {
+    rawOutput = JSON.stringify(rawOutput || '');
+  }
+  // Remove markdown code fences if present
+  const match = rawOutput.match(/```(?:javascript|js)?\s([\s\S]*?)```/);
+  if (match && match[1]) {
+    return match[1].trim();
+  }
+  return rawOutput.trim();
 }
 
 async function runCrewLoop() {
@@ -147,33 +159,28 @@ async function runCrewLoop() {
         issue.stage = 'fixing';
         checkpointManager.save(checkpoint);
 
-        logger.info(`[OMEGA] scout ran`);
-        logger.info(`[OMEGA] fixer ran`);
-        logger.info(`[OMEGA] tester ran`);
-        logger.info(`[OMEGA] reporter ran`);
-
-        // Define and start Omega crew via crew.kickoff() for this issue
+        // Define Omega crew for this issue
         const crew = defineCrew({
           app: omegaApp,
           tasks: [
             {
               id: 'scout-task',
               agent: 'scout',
-              description: `Scout issue {issueKey}`,
-              expectedOutput: `Issue {issueKey} scouted`
+              description: `Analyze SonarCloud issue {issueKey}: {issueMessage}`,
+              expectedOutput: `Issue {issueKey} analyzed`
             },
             {
               id: 'fixer-task',
               agent: 'fixer',
-              description: `Fix issue {issueKey} in {issueFile}`,
-              expectedOutput: `Fixed {issueFile}`,
+              description: `Fix SonarCloud issue {issueMessage} in file {issueFile}. Return the full corrected file content for {issueFile}.`,
+              expectedOutput: `Full corrected file content`,
               context: ['scout-task']
             },
             {
               id: 'tester-task',
               agent: 'tester',
-              description: `Test fix for issue {issueKey}`,
-              expectedOutput: `Tests passed for {issueKey}`,
+              description: `Verify tests pass for issue {issueKey}`,
+              expectedOutput: `Tests verified`,
               context: ['fixer-task']
             },
             {
@@ -192,27 +199,23 @@ async function runCrewLoop() {
             issueFile: issue.file,
             issueMessage: issue.message
           });
-          logger.info(`Omega crew kickoff succeeded for issue ${issue.key}: ${JSON.stringify(crewResult.output)}`);
-        } catch (crewErr) {
-          logger.warn(`Omega crew kickoff note for issue ${issue.key}: ${crewErr.message}`);
-        }
 
-        if (!apiKey) {
-          logger.info(`no key, skipping actual file modification/testing for issue ${issue.key}`);
-          issue.stage = 'fetched';
-          checkpointManager.save(checkpoint);
-          continue;
-        }
-
-        try {
-          const prompt = `Fix code smell for rule ${issue.rule}: ${issue.message} in file ${issue.file}`;
-          const geminiOutput = await callGeminiAPI(prompt, modelName, logger);
-          if (!geminiOutput) {
-            logger.info('no key, skipping');
-            issue.stage = 'fetched';
-            checkpointManager.save(checkpoint);
-            continue;
+          // Log each agent's real output (first 200 chars) from Omega result
+          for (const taskRes of crewResult.tasks) {
+            const outStr = typeof taskRes.output === 'string' ? taskRes.output : JSON.stringify(taskRes.output);
+            const snippet = outStr.substring(0, 200);
+            logger.info(`[OMEGA] Agent ${taskRes.agentId} output: ${snippet}`);
           }
+
+          // Extract fixer output as corrected file content
+          const fixerTaskRes = crewResult.tasks.find(t => t.agentId === 'fixer' || t.id === 'fixer-task');
+          if (!fixerTaskRes || !fixerTaskRes.output) {
+            throw new Error("Fixer agent returned no output");
+          }
+
+          const correctedContent = extractFileContent(fixerTaskRes.output);
+          const targetPath = path.join(rootDir, issue.file);
+          fs.writeFileSync(targetPath, correctedContent, 'utf8');
 
           issue.stage = 'testing';
           checkpointManager.save(checkpoint);
@@ -246,8 +249,8 @@ async function runCrewLoop() {
             issue.stage = issue.attempts >= 2 ? 'failed' : 'fetched';
             checkpointManager.save(checkpoint);
           }
-        } catch (err) {
-          logger.error(`Error processing issue ${issue.key}: ${err.message}`);
+        } catch (crewErr) {
+          logger.error(`Crew execution failed for issue ${issue.key}: ${crewErr.message}`);
           try {
             spawnSync('git', ['checkout', '--', issue.file], { cwd: rootDir });
           } catch (e) {}
