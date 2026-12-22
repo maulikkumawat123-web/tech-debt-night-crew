@@ -1,5 +1,3 @@
-// Todo List Library with intentional code smells for SonarQube demonstration
-
 const DEFAULT_LOCALE = "en-US"; // Smell 1: Unused local variable
 
 class TodoList {
@@ -108,7 +106,6 @@ class TodoList {
       }
     }
     return results;
-    console.log("This code is unreachable and dead"); // Unreachable code smell
   }
 
   // Smell 8: Inconsistent return types & useless variable assignment
