@@ -1,0 +1,12 @@
+{
+  "name": "tech-debt-crew",
+  "version": "1.0.0",
+  "description": "Omega agent crew for Tech Debt Night Crew hackathon",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.9.0"
+  }
+}

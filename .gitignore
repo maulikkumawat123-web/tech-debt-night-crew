@@ -4,3 +4,8 @@ logs/
 *.log
 .DS_Store
 Thumbs.db
+
+# Crew runtime / node_modules
+crew/node_modules/
+crew/checkpoint.json
+crew/logs/
