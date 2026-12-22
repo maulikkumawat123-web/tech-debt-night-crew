@@ -51,6 +51,17 @@ async function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+async function heartbeatSleep(totalMs, logger) {
+  const chunkMs = 60 * 1000;
+  let elapsed = 0;
+  while (elapsed < totalMs) {
+    const sleepDuration = Math.min(chunkMs, totalMs - elapsed);
+    await sleep(sleepDuration);
+    elapsed += sleepDuration;
+    logger.checkHeartbeat();
+  }
+}
+
 function isValidIssueFile(filePath) {
   const regex = /^demo-app\/src\/[A-Za-z0-9_.-]+\.js$/;
   return regex.test(filePath);
@@ -58,6 +69,18 @@ function isValidIssueFile(filePath) {
 
 function sanitizeIssueKey(key) {
   return (key || '').replace(/[^A-Za-z0-9_:-]/g, '');
+}
+
+function getMatchingTestFile(srcFilePath) {
+  const rootDir = path.join(__dirname, '../..');
+  const base = path.basename(srcFilePath, '.js');
+  const testPath = path.join(rootDir, 'demo-app/test', `${base}.test.js`);
+  if (fs.existsSync(testPath)) {
+    try {
+      return { name: `${base}.test.js`, content: fs.readFileSync(testPath, 'utf8') };
+    } catch (e) {}
+  }
+  return null;
 }
 
 function cleanModelOutput(rawOutput, originalContent) {
@@ -175,7 +198,8 @@ async function runCrewLoop() {
   } else {
     const committedCount = issues.filter(i => i.stage === 'committed').length;
     const failedCount = issues.filter(i => i.stage === 'failed').length;
-    const pendingCount = issues.filter(i => i.stage !== 'committed' && i.stage !== 'failed').length;
+    const skippedCount = issues.filter(i => i.stage === 'skipped').length;
+    const pendingCount = issues.filter(i => i.stage !== 'committed' && i.stage !== 'failed' && i.stage !== 'skipped').length;
     logger.info(`Resuming from checkpoint: ${committedCount} committed, ${failedCount} failed, ${pendingCount} pending`);
   }
 
@@ -189,7 +213,7 @@ async function runCrewLoop() {
 
   while (true) {
     if (Date.now() - startTime > maxDurationMs) {
-      logger.info('Reached hours limit. Exiting main loopتازگی.');
+      logger.info('Reached hours limit. Exiting main loop.');
       break;
     }
 
@@ -219,7 +243,9 @@ async function runCrewLoop() {
             stage: 'fetched',
             attempts: 0,
             retries: 0,
-            lastFailureOutput: null
+            lastFailureOutput: null,
+            lastRetryAt: null,
+            skipReason: null
           });
         }
       }
@@ -229,18 +255,30 @@ async function runCrewLoop() {
 
       // If queue is otherwise empty, check if there are failed issues with retries < 3
       if (pendingIssues.length === 0) {
+        const now = Date.now();
         const failedEligible = checkpoint.issues.filter(i => i.stage === 'failed' && (i.retries || 0) < 3);
-        if (failedEligible.length > 0) {
-          logger.info(`Queue empty. Retrying ${failedEligible.length} failed issues (retry count < 3). Waiting 30 minutes before retry...`);
-          if (!isOnce) {
-            await sleep(30 * 60 * 1000);
-          }
-          for (const fi of failedEligible) {
+        const readyFailed = failedEligible.filter(i => {
+          if (!i.lastRetryAt) return true;
+          return (now - i.lastRetryAt) >= 30 * 60 * 1000;
+        });
+
+        if (readyFailed.length > 0) {
+          logger.info(`Queue empty. Retrying ${readyFailed.length} failed issues (retry count < 3).`);
+          for (const fi of readyFailed) {
             fi.retries = (fi.retries || 0) + 1;
             fi.stage = 'fetched';
+            fi.lastRetryAt = Date.now();
             checkpointManager.save(checkpoint);
           }
           pendingIssues = checkpoint.issues.filter(i => i.stage === 'fetched');
+        } else if (failedEligible.length > 0) {
+          // Calculate remaining wait time to next retry
+          const nextRetryIn = Math.min(...failedEligible.map(i => 30 * 60 * 1000 - (now - (i.lastRetryAt || now))));
+          logger.info(`Failed issues waiting for 30-minute retry interval. Sleeping with heartbeat...`);
+          if (!isOnce) {
+            await heartbeatSleep(Math.max(1000, nextRetryIn), logger);
+            continue;
+          }
         }
       }
 
@@ -251,7 +289,7 @@ async function runCrewLoop() {
           break;
         }
         logger.info('Polling SonarCloud every 15 minutes. Heartbeat active...');
-        await sleep(15 * 60 * 1000);
+        await heartbeatSleep(15 * 60 * 1000, logger);
         continue;
       }
 
@@ -310,10 +348,16 @@ async function runCrewLoop() {
         issue.stage = 'fixing';
         checkpointManager.save(checkpoint);
 
-        // Build Fixer prompt including previous test failure output if retrying
-        let fixerPromptExtra = '';
+        // Get matching test file content
+        const matchingTest = getMatchingTestFile(issue.file);
+        let testFileSection = '';
+        if (matchingTest) {
+          testFileSection = `\nMatching Test File (${matchingTest.name}):\n${matchingTest.content}\n`;
+        }
+
+        let fixerPromptExtra = `\n${testFileSection}\nThese tests define the required behaviour. Never change behaviour; only remove the code smell. If the smell cannot be removed without changing behaviour, return the file unchanged.`;
         if (issue.lastFailureOutput) {
-          fixerPromptExtra = `\n\nPrevious test failure output:\n${issue.lastFailureOutput}\nyour previous fix broke these tests; keep the original behaviour`;
+          fixerPromptExtra += `\n\nPrevious test failure output:\n${issue.lastFailureOutput}\nyour previous fix broke these tests; keep the original behaviour`;
         }
 
         let correctedContent = null;
@@ -406,12 +450,27 @@ Return ONLY the full corrected file content with no markdown and no explanation.
           continue;
         }
 
+        // Check if output is identical to original content -> cannot fix safely, mark skipped
+        if (correctedContent.trim() === originalContent.trim()) {
+          logger.info(`Issue ${issue.key}: model output identical to original. Treating as "cannot fix safely", marking skipped.`);
+          issue.stage = 'skipped';
+          issue.skipReason = 'cannot fix safely without changing behaviour';
+          checkpointManager.save(checkpoint);
+          try {
+            spawnSync('git', ['checkout', '--', issue.file], { cwd: rootDir, stdio: 'ignore' });
+          } catch (e) {}
+          continue;
+        }
+
         // Write file and log number of characters written
         fs.writeFileSync(targetPath, correctedContent, 'utf8');
         logger.info(`Wrote ${correctedContent.length} characters to ${issue.file}`);
 
         issue.stage = 'testing';
         checkpointManager.save(checkpoint);
+
+        // Honest agent output before testing
+        logger.info(`Proposed fix (not yet tested) for issue ${issue.key} on file ${issue.file}`);
 
         logger.info(`Tester: Running test execution for issue ${issue.key} on file ${issue.file}...`);
         const testResult = runTester(rootDir, logger);
@@ -439,6 +498,7 @@ Return ONLY the full corrected file content with no markdown and no explanation.
         checkpointManager.save(checkpoint);
 
         if (testResult.passed) {
+          logger.info(`RESULT ${issue.key}: PASSED`);
           const cleanKey = sanitizeIssueKey(issue.key);
           const commitMsg = `Fix SonarCloud issue ${cleanKey}`;
           logger.info(`Tests passed for issue ${issue.key}. Staging and committing locally.`);
@@ -451,10 +511,12 @@ Return ONLY the full corrected file content with no markdown and no explanation.
           checkpointManager.save(checkpoint);
           updateReporterReport(checkpoint, testResult);
         } else {
+          logger.info(`RESULT ${issue.key}: FAILED (test exit status ${testResult.status})`);
           logger.warn(`Tests failed for issue ${issue.key}. Restoring file ${issue.file}...`);
           issue.lastFailureOutput = testResult.last15;
           spawnSync('git', ['checkout', '--', issue.file], { cwd: rootDir });
           issue.stage = 'failed';
+          issue.lastRetryAt = Date.now();
           checkpointManager.save(checkpoint);
         }
       }
@@ -476,6 +538,7 @@ function updateReporterReport(checkpoint, testResult) {
   const rootDir = path.join(__dirname, '../..');
   const reportPath = path.join(rootDir, 'report.md');
   const committedIssues = (checkpoint.issues || []).filter(i => i.stage === 'committed');
+  const skippedIssues = (checkpoint.issues || []).filter(i => i.stage === 'skipped');
 
   const content = `# Tech Debt Night Crew - Fix Report
 
@@ -483,9 +546,14 @@ Generated at: ${new Date().toISOString()}
 
 ## Summary of Fixed Issues
 Total Fixed: ${committedIssues.length}
+Total Skipped (cannot fix safely): ${skippedIssues.length}
 Last Test Status: Passed (Exit status ${testResult.status})
 
+### Fixed Issues
 ${committedIssues.map(i => `- **${i.key}** (${i.severity}): ${i.message} [File: \`${i.file}\`]`).join('\n')}
+
+### Skipped Issues
+${skippedIssues.map(i => `- **${i.key}** (${i.severity}): ${i.message} [File: \`${i.file}\`] - Reason: ${i.skipReason}`).join('\n')}
 `;
 
   fs.writeFileSync(reportPath, content, 'utf8');
