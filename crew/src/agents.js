@@ -135,8 +135,8 @@ function createCrewApp(modelName, logger) {
   const fixerAgent = agent({
     id: 'fixer',
     model: modelName,
-    description: 'Fixer agent that fixes code smells in demo-app/src/ and returns the full corrected file content',
-    instructions: 'You are an expert JavaScript developer. Given a SonarCloud issue and target file path, read the file or understand its structure, and return the complete, valid, updated JavaScript file content that fixes the issue. Return ONLY the raw file content or markdown code block containing the fixed file content.'
+    description: 'Fixer agent that fixes code smells and returns the full corrected file content',
+    instructions: 'You are an expert JavaScript developer. You will receive the issue key, rule, message, line number, file path, and COMPLETE current content of the file. Return ONLY the full corrected file content with no markdown and no explanation.'
   });
 
   const testerAgent = agent({
