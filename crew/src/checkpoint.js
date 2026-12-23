@@ -2,6 +2,24 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
+function getGitPath() {
+  if (process.env.GIT_EXE && fs.existsSync(process.env.GIT_EXE)) {
+    return process.env.GIT_EXE;
+  }
+  const localAppData = process.env.LOCALAPPDATA || path.join(process.env.USERPROFILE || '', 'AppData', 'Local');
+  const candidates = [
+    'C:\\Program Files\\Git\\cmd\\git.exe',
+    'C:\\Program Files (x86)\\Git\\cmd\\git.exe',
+    path.join(localAppData, 'Programs', 'Git', 'cmd', 'git.exe')
+  ];
+  for (const c of candidates) {
+    if (fs.existsSync(c)) {
+      return c;
+    }
+  }
+  throw new Error('Git executable not found in fixed locations (GIT_EXE, Program Files, LocalAppData)');
+}
+
 class CheckpointManager {
   constructor() {
     this.filePath = path.join(__dirname, '../checkpoint.json');
@@ -36,10 +54,11 @@ class CheckpointManager {
   restoreHalfFixedFiles(state) {
     if (!state || !state.issues) return;
     const rootDir = path.join(__dirname, '../..');
+    const gitExe = getGitPath();
     for (const issue of state.issues) {
       if ((issue.stage === 'fixing' || issue.stage === 'testing') && issue.file) {
         try {
-          spawnSync('git', ['checkout', '--', issue.file], { cwd: rootDir, stdio: 'ignore' });
+          spawnSync(gitExe, ['checkout', '--', issue.file], { cwd: rootDir, stdio: 'ignore' });
         } catch (e) {}
         issue.stage = 'fetched';
       }
@@ -48,4 +67,4 @@ class CheckpointManager {
   }
 }
 
-module.exports = { CheckpointManager };
+module.exports = { CheckpointManager, getGitPath };

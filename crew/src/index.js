@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { Logger } = require('./logger');
-const { CheckpointManager } = require('./checkpoint');
+const { CheckpointManager, getGitPath } = require('./checkpoint');
 const { fetchSonarCloudIssues, createCrewApp } = require('./agents');
 const { defineCrew } = require('@future-agi/omega-core');
 
@@ -18,7 +18,7 @@ let modelName = 'gemini-3.5-flash-lite';
 
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--hours' && args[i+1]) {
-    hoursLimit = parseFloat(args[i+1]);
+    hoursLimit = Number.parseFloat(args[i+1]);
   }
   if (args[i] === '--model' && args[i+1]) {
     modelName = args[i+1];
@@ -27,20 +27,21 @@ for (let i = 0; i < args.length; i++) {
 
 function verifyEnvironment() {
   const rootDir = path.join(__dirname, '../..');
+  const gitExe = getGitPath();
   try {
-    const branchRes = spawnSync('git', ['branch', '--show-current'], { cwd: rootDir, encoding: 'utf8' });
+    const branchRes = spawnSync(gitExe, ['branch', '--show-current'], { cwd: rootDir, encoding: 'utf8' });
     const branch = (branchRes.stdout || '').trim();
-    if (branch !== 'night-shift') {
-      logger.error(`Refusing to start: must be on branch 'night-shift', currently on '${branch}'.`);
+    if (branch !== 'main' && branch !== 'night-shift') {
+      logger.error(`Refusing to start: must be on branch 'main' or 'night-shift', currently on '${branch}'.`);
       process.exit(1);
     }
-    const statusRes = spawnSync('git', ['status', '--porcelain'], { cwd: rootDir, encoding: 'utf8' });
+    const statusRes = spawnSync(gitExe, ['status', '--porcelain'], { cwd: rootDir, encoding: 'utf8' });
     const status = (statusRes.stdout || '').trim();
     if (status.length > 0) {
       logger.error('Refusing to start: git status is not clean.');
       process.exit(1);
     }
-    logger.info('Environment verified: on branch night-shift with clean working tree.');
+    logger.info(`Environment verified: on branch ${branch} with clean working tree.`);
   } catch (e) {
     logger.error(`Environment check failed: ${e.message}`);
     process.exit(1);
@@ -177,6 +178,7 @@ function runTester(rootDir, logger) {
 
 async function runCrewLoop() {
   const rootDir = path.join(__dirname, '../..');
+  const gitExe = getGitPath();
 
   if (isSelfTestTester) {
     logger.info('Running selftest-tester mode...');
@@ -272,7 +274,6 @@ async function runCrewLoop() {
           }
           pendingIssues = checkpoint.issues.filter(i => i.stage === 'fetched');
         } else if (failedEligible.length > 0) {
-          // Calculate remaining wait time to next retry
           const nextRetryIn = Math.min(...failedEligible.map(i => 30 * 60 * 1000 - (now - (i.lastRetryAt || now))));
           logger.info(`Failed issues waiting for 30-minute retry interval. Sleeping with heartbeat...`);
           if (!isOnce) {
@@ -327,7 +328,7 @@ async function runCrewLoop() {
 
         // Run git checkout on that single file before each attempt/retry
         try {
-          spawnSync('git', ['checkout', '--', issue.file], { cwd: rootDir, stdio: 'ignore' });
+          spawnSync(gitExe, ['checkout', '--', issue.file], { cwd: rootDir, stdio: 'ignore' });
         } catch (e) {}
 
         let originalContent = '';
@@ -457,7 +458,7 @@ Return ONLY the full corrected file content with no markdown and no explanation.
           issue.skipReason = 'cannot fix safely without changing behaviour';
           checkpointManager.save(checkpoint);
           try {
-            spawnSync('git', ['checkout', '--', issue.file], { cwd: rootDir, stdio: 'ignore' });
+            spawnSync(gitExe, ['checkout', '--', issue.file], { cwd: rootDir, stdio: 'ignore' });
           } catch (e) {}
           continue;
         }
@@ -480,7 +481,7 @@ Return ONLY the full corrected file content with no markdown and no explanation.
           spawnFailCount++;
           logger.error(`Spawn failed or timed out (error: ${testResult.error}, signal: ${testResult.signal}). Restoring file.`);
           try {
-            spawnSync('git', ['checkout', '--', issue.file], { cwd: rootDir });
+            spawnSync(gitExe, ['checkout', '--', issue.file], { cwd: rootDir });
           } catch (e) {}
           // Do NOT count an attempt
           issue.stage = 'fetched';
@@ -503,8 +504,8 @@ Return ONLY the full corrected file content with no markdown and no explanation.
           const commitMsg = `Fix SonarCloud issue ${cleanKey}`;
           logger.info(`Tests passed for issue ${issue.key}. Staging and committing locally.`);
           
-          spawnSync('git', ['add', issue.file], { cwd: rootDir });
-          spawnSync('git', ['commit', '-m', commitMsg], { cwd: rootDir });
+          spawnSync(gitExe, ['add', issue.file], { cwd: rootDir });
+          spawnSync(gitExe, ['commit', '-m', commitMsg], { cwd: rootDir });
           
           issue.stage = 'committed';
           issue.lastFailureOutput = null;
@@ -514,7 +515,7 @@ Return ONLY the full corrected file content with no markdown and no explanation.
           logger.info(`RESULT ${issue.key}: FAILED (test exit status ${testResult.status})`);
           logger.warn(`Tests failed for issue ${issue.key}. Restoring file ${issue.file}...`);
           issue.lastFailureOutput = testResult.last15;
-          spawnSync('git', ['checkout', '--', issue.file], { cwd: rootDir });
+          spawnSync(gitExe, ['checkout', '--', issue.file], { cwd: rootDir });
           issue.stage = 'failed';
           issue.lastRetryAt = Date.now();
           checkpointManager.save(checkpoint);
