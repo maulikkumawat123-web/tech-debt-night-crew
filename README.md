@@ -33,7 +33,9 @@ Flags: `--once` (one pass), `--selftest-tester` (run the tester only).
 ## Honest notes
 - Some fixes are rejected by the tests because the model changed behaviour; the crew restores the file and retries.
 - `demo-app/` is intentionally full of code smells.
+- The 6 hour unattended run (see runs/run-2026-12-22T11-10-38-270Z.txt) was done before the final SonarQube cleanup commits. Issue AaKZi1PNOd6xvA3GCZ24 was skipped by the crew ("cannot fix safely without changing behaviour") and fixed manually with Tirion, along with the PATH and parseFloat issues in crew/src.
 
+  
 ## Tools
 Tirion (coding agent), Omega (agent framework), SonarQube Cloud, Gemini API.
 
