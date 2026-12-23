@@ -1,0 +1,8 @@
+[2026-12-22T03:47:08.928Z] [INFO] Environment verified: on branch night-shift with clean working tree.
+[2026-12-22T03:47:08.940Z] [INFO] Starting Tech Debt Crew main loop. Model: gemini-3.5-flash-lite, Hours limit: 6, Once: true
+[2026-12-22T03:47:08.941Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T03:47:08.961Z] [ERROR] SonarCloud request error: getaddrinfo ENOTFOUND sonarcloud.io
+[2026-12-22T03:47:08.963Z] [INFO] Fetched 0 open issues from SonarCloud.
+[2026-12-22T03:47:08.964Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T03:47:08.964Z] [INFO] --once flag set. Exiting after single pass.
+[2026-12-22T03:47:08.965Z] [INFO] Tech Debt Crew run finished.

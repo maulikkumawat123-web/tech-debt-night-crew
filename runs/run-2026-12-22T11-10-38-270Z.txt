@@ -1,0 +1,278 @@
+[2026-12-22T11:10:38.359Z] [INFO] Environment verified: on branch night-shift with clean working tree.
+[2026-12-22T11:10:38.362Z] [INFO] Resuming from checkpoint: 3 committed, 2 failed, 0 pending
+[2026-12-22T11:10:38.366Z] [INFO] Starting Tech Debt Crew main loop. Model: gemini-3.5-flash-lite, Hours limit: 6, Once: false
+[2026-12-22T11:10:38.367Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T11:10:39.353Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T11:10:39.354Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T11:10:39.356Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T11:10:39.357Z] [INFO] Queue empty. Retrying 2 failed issues (retry count < 3).
+[2026-12-22T11:10:39.360Z] [INFO] Found 2 issues to process.
+[2026-12-22T11:10:40.707Z] [INFO] Gemini finishReason: STOP, output length: 14
+[2026-12-22T11:10:41.911Z] [INFO] Gemini finishReason: STOP, output length: 1375
+[2026-12-22T11:10:42.739Z] [INFO] Gemini finishReason: STOP, output length: 38
+[2026-12-22T11:10:43.993Z] [INFO] Gemini finishReason: STOP, output length: 52
+[2026-12-22T11:10:43.994Z] [INFO] [OMEGA] Agent scout output: Issue analyzed
+[2026-12-22T11:10:43.995Z] [INFO] [OMEGA] Agent fixer output: function checkStatus(status) {
+  if (status === 'active') {
+    return 'Running';
+  } else {
+    return 'Running';
+  }
+}
+
+// Issue 2: Identical functions
+function formatAlpha(val) {
+  return String(va
+[2026-12-22T11:10:43.995Z] [INFO] [OMEGA] Agent tester output: Tests verified: Pending test execution
+[2026-12-22T11:10:43.996Z] [INFO] [OMEGA] Agent reporter output: Report updated: Applied fix for AaKZi1PNOd6xvA3GCZ23
+[2026-12-22T11:10:44.043Z] [INFO] Wrote 1375 characters to demo-app/src/report.js
+[2026-12-22T11:10:44.043Z] [INFO] Proposed fix (not yet tested) for issue AaKZi1PNOd6xvA3GCZ23 on file demo-app/src/report.js
+[2026-12-22T11:10:44.044Z] [INFO] Tester: Running test execution for issue AaKZi1PNOd6xvA3GCZ23 on file demo-app/src/report.js...
+[2026-12-22T11:10:44.177Z] [INFO] Test execution - status: 0, signal: null, error: undefined
+[2026-12-22T11:10:44.177Z] [INFO] Last 15 lines of test output:
+✔ report functions work as expected (1.0594ms)
+✔ TodoList can add and complete todos (1.3513ms)
+✔ TodoList evaluatePriority computes priority scores correctly (0.1367ms)
+✔ TodoList formatters work correctly (0.1964ms)
+✔ TodoList search and helper methods work (0.5792ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.5487
+[2026-12-22T11:10:44.178Z] [INFO] RESULT AaKZi1PNOd6xvA3GCZ23: PASSED
+[2026-12-22T11:10:44.178Z] [INFO] Tests passed for issue AaKZi1PNOd6xvA3GCZ23. Staging and committing locally.
+[2026-12-22T11:10:44.262Z] [INFO] Reporter: Updated report.md successfully with test results.
+[2026-12-22T11:10:45.135Z] [INFO] Gemini finishReason: STOP, output length: 14
+[2026-12-22T11:10:55.696Z] [INFO] Gemini finishReason: STOP, output length: 914
+[2026-12-22T11:11:00.242Z] [INFO] Gemini finishReason: STOP, output length: 38
+[2026-12-22T11:11:01.016Z] [INFO] Gemini finishReason: STOP, output length: 52
+[2026-12-22T11:11:01.016Z] [INFO] [OMEGA] Agent scout output: Issue analyzed
+[2026-12-22T11:11:01.017Z] [INFO] [OMEGA] Agent fixer output: function checkStatus(status) {
+  if (status === 'active') {
+    return 'Running';
+  } else {
+    return 'Running';
+  }
+}
+
+// Issue 2: Identical functions
+function formatAlpha(val) {
+  return String(va
+[2026-12-22T11:11:01.017Z] [INFO] [OMEGA] Agent tester output: Tests verified: Pending test execution
+[2026-12-22T11:11:01.018Z] [INFO] [OMEGA] Agent reporter output: Report updated: Applied fix for AaKZi1PNOd6xvA3GCZ24
+[2026-12-22T11:11:01.070Z] [WARN] Model generation attempt 1/3 failed or rejected for issue AaKZi1PNOd6xvA3GCZ24: Output rejected: failed node --check syntax validation (C:\Users\Dell\AppData\Local\Temp\check-1797937861018.js:50
+        }
+         
+
+SyntaxError: Unexpected end of input
+    at wrapSafe (node:internal/modules/cjs/loader:1900:18)
+    at checkSyntax (node:internal/main/check_syntax:88:3)
+
+Node.js v26.12.1
+)
+[2026-12-22T11:11:01.070Z] [INFO] Waiting 20 seconds before retrying model output for issue AaKZi1PNOd6xvA3GCZ24...
+[2026-12-22T11:11:24.377Z] [INFO] Gemini finishReason: STOP, output length: 14
+[2026-12-22T11:11:26.137Z] [INFO] Gemini finishReason: STOP, output length: 1375
+[2026-12-22T11:11:27.506Z] [INFO] Gemini finishReason: STOP, output length: 38
+[2026-12-22T11:11:28.727Z] [INFO] Gemini finishReason: STOP, output length: 52
+[2026-12-22T11:11:28.728Z] [INFO] [OMEGA] Agent scout output: Issue analyzed
+[2026-12-22T11:11:28.728Z] [INFO] [OMEGA] Agent fixer output: function checkStatus(status) {
+  if (status === 'active') {
+    return 'Running';
+  } else {
+    return 'Running';
+  }
+}
+
+// Issue 2: Identical functions
+function formatAlpha(val) {
+  return String(va
+[2026-12-22T11:11:28.729Z] [INFO] [OMEGA] Agent tester output: Tests verified: Pending test execution
+[2026-12-22T11:11:28.729Z] [INFO] [OMEGA] Agent reporter output: Report updated: Applied fix for AaKZi1PNOd6xvA3GCZ24
+[2026-12-22T11:11:28.819Z] [INFO] Issue AaKZi1PNOd6xvA3GCZ24: model output identical to original. Treating as "cannot fix safely", marking skipped.
+[2026-12-22T11:11:28.899Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T11:11:29.835Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T11:11:29.836Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T11:11:29.837Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T11:11:29.839Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T11:11:29.839Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T11:21:29.945Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T11:26:29.993Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T11:26:31.734Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T11:26:31.735Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T11:26:31.735Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T11:26:31.737Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T11:26:31.737Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T11:31:31.763Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T11:41:31.823Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T11:41:31.824Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T11:41:32.907Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T11:41:32.908Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T11:41:32.909Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T11:41:32.910Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T11:41:32.910Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T11:51:32.932Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T11:56:32.957Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T11:56:34.010Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T11:56:34.010Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T11:56:34.011Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T11:56:34.012Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T11:56:34.012Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T12:01:34.034Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T12:11:34.096Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T12:11:34.097Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T12:11:35.427Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T12:11:35.428Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T12:11:35.428Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T12:11:35.429Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T12:11:35.429Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T12:21:35.502Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T12:26:35.529Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T12:26:36.593Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T12:26:36.594Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T12:26:36.594Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T12:26:36.596Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T12:26:36.596Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T12:31:36.619Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T12:41:36.692Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T12:41:36.694Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T12:41:38.074Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T12:41:38.074Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T12:41:38.075Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T12:41:38.076Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T12:41:38.076Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T12:51:38.123Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T12:56:38.166Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T12:56:39.486Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T12:56:39.488Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T12:56:39.489Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T12:56:39.490Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T12:56:39.490Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T13:01:39.516Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T13:11:39.571Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T13:11:39.574Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T13:11:40.986Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T13:11:40.987Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T13:11:40.988Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T13:11:40.990Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T13:11:40.990Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T13:21:41.055Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T13:26:41.099Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T13:26:42.944Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T13:26:42.946Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T13:26:42.947Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T13:26:42.948Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T13:26:42.949Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T13:31:42.978Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T13:41:43.065Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T13:41:43.067Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T13:41:44.425Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T13:41:44.426Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T13:41:44.427Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T13:41:44.428Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T13:41:44.429Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T13:51:44.487Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T13:56:44.533Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T13:56:45.836Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T13:56:45.839Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T13:56:45.842Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T13:56:45.843Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T13:56:45.844Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T14:01:45.879Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T14:11:45.969Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T14:11:45.972Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T14:11:47.350Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T14:11:47.352Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T14:11:47.352Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T14:11:47.354Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T14:11:47.354Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T14:21:47.402Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T14:26:47.428Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T14:26:48.444Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T14:26:48.446Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T14:26:48.447Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T14:26:48.449Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T14:26:48.449Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T14:31:48.506Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T14:41:48.577Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T14:41:48.579Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T14:41:50.474Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T14:41:50.475Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T14:41:50.476Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T14:41:50.477Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T14:41:50.477Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T14:51:50.564Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T14:56:50.610Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T14:56:52.211Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T14:56:52.212Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T14:56:52.213Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T14:56:52.215Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T14:56:52.216Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T15:01:52.251Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T15:11:52.336Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T15:11:52.337Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T15:11:53.412Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T15:11:53.413Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T15:11:53.414Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T15:11:53.416Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T15:11:53.417Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T15:21:53.519Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T15:26:53.544Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T15:26:55.299Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T15:26:55.300Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T15:26:55.301Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T15:26:55.302Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T15:26:55.302Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T15:31:55.343Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T15:41:55.423Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T15:41:55.424Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T15:41:56.587Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T15:41:56.589Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T15:41:56.590Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T15:41:56.592Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T15:41:56.593Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T15:51:56.661Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T15:56:56.690Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T15:56:57.737Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T15:56:57.738Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T15:56:57.740Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T15:56:57.741Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T15:56:57.742Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T16:01:57.774Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T16:11:57.850Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T16:11:57.852Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T16:11:59.326Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T16:11:59.327Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T16:11:59.328Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T16:11:59.330Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T16:11:59.331Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T16:21:59.393Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T16:26:59.416Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T16:27:00.541Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T16:27:00.543Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T16:27:00.544Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T16:27:00.547Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T16:27:00.547Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T16:32:00.560Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T16:42:00.625Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T16:42:00.627Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T16:42:01.812Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T16:42:01.813Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T16:42:01.814Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T16:42:01.816Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T16:42:01.816Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T16:52:01.898Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T16:57:01.942Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T16:57:03.516Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T16:57:03.517Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T16:57:03.517Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T16:57:03.518Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T16:57:03.518Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...
+[2026-12-22T17:02:03.538Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T17:12:03.578Z] [HEARTBEAT] Agent crew is alive and running.
+[2026-12-22T17:12:03.581Z] [INFO] Reached hours limit. Exiting main loop.
+[2026-12-22T17:12:03.582Z] [INFO] Tech Debt Crew run finished.

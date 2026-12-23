@@ -1,0 +1,8 @@
+[2026-12-22T09:19:07.271Z] [INFO] Environment verified: on branch night-shift with clean working tree.
+[2026-12-22T09:19:07.278Z] [INFO] Starting Tech Debt Crew main loop. Model: gemini-3.5-flash-lite, Hours limit: 6, Once: false
+[2026-12-22T09:19:07.278Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T09:19:09.416Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T09:19:09.417Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T09:19:09.419Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T09:19:09.420Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T09:19:09.420Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...

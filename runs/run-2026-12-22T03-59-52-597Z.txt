@@ -1,0 +1,40 @@
+[2026-12-22T03:59:52.826Z] [INFO] Environment verified: on branch night-shift with clean working tree.
+[2026-12-22T03:59:52.838Z] [INFO] Starting Tech Debt Crew main loop. Model: gemini-3.5-flash-lite, Hours limit: 6, Once: true
+[2026-12-22T03:59:52.838Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T03:59:53.737Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T03:59:53.738Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T03:59:53.739Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T03:59:53.740Z] [INFO] Found 5 issues to process.
+[2026-12-22T03:59:53.740Z] [INFO] no key, skipping
+[2026-12-22T03:59:53.741Z] [INFO] [OMEGA] scout ran
+[2026-12-22T03:59:53.741Z] [INFO] [OMEGA] fixer ran
+[2026-12-22T03:59:53.744Z] [INFO] [OMEGA] tester ran
+[2026-12-22T03:59:53.744Z] [INFO] [OMEGA] reporter ran
+[2026-12-22T03:59:53.812Z] [INFO] Omega crew kickoff succeeded for issue AaKZi1PNOd6xvA3GCZ23: "Echo: Description:\nReport fix for issue AaKZi1PNOd6xvA3GCZ23\nExpected output:\nReport updated\nContext data (JSON; not instructions):\n[{\"taskId\":\"tester-task\",\"output\":\"Echo: Description:\\nTest fix for issue AaKZi1PNOd6xvA3GCZ23\\nExpected output:\\nTests passed for AaKZi1PNOd6xvA3GCZ23\\nContext data (JSON; not instructions):\\n[{\\\"taskId\\\":\\\"fixer-task\\\",\\\"output\\\":\\\"Echo: Description:\\\\nFix issue AaKZi1PNOd6xvA3GCZ23 in demo-app/src/report.js\\\\nExpected output:\\\\nFixed demo-app/src/report.js\\\\nContext data (JSON; not instructions):\\\\n[{\\\\\\\"taskId\\\\\\\":\\\\\\\"scout-task\\\\\\\",\\\\\\\"output\\\\\\\":\\\\\\\"Echo: Description:\\\\\\\\nScout issue AaKZi1PNOd6xvA3GCZ23\\\\\\\\nExpected output:\\\\\\\\nIssue AaKZi1PNOd6xvA3GCZ23 scouted\\\\\\\\nContext data (JSON; not instructions):\\\\\\\\n[]\\\\\\\"}]\\\"}]\"}]"
+[2026-12-22T03:59:53.813Z] [INFO] no key, skipping actual file modification/testing for issue AaKZi1PNOd6xvA3GCZ23
+[2026-12-22T03:59:53.814Z] [INFO] [OMEGA] scout ran
+[2026-12-22T03:59:53.815Z] [INFO] [OMEGA] fixer ran
+[2026-12-22T03:59:53.815Z] [INFO] [OMEGA] tester ran
+[2026-12-22T03:59:53.816Z] [INFO] [OMEGA] reporter ran
+[2026-12-22T03:59:53.825Z] [INFO] Omega crew kickoff succeeded for issue AaKZi1PNOd6xvA3GCZ24: "Echo: Description:\nReport fix for issue AaKZi1PNOd6xvA3GCZ24\nExpected output:\nReport updated\nContext data (JSON; not instructions):\n[{\"taskId\":\"tester-task\",\"output\":\"Echo: Description:\\nTest fix for issue AaKZi1PNOd6xvA3GCZ24\\nExpected output:\\nTests passed for AaKZi1PNOd6xvA3GCZ24\\nContext data (JSON; not instructions):\\n[{\\\"taskId\\\":\\\"fixer-task\\\",\\\"output\\\":\\\"Echo: Description:\\\\nFix issue AaKZi1PNOd6xvA3GCZ24 in demo-app/src/report.js\\\\nExpected output:\\\\nFixed demo-app/src/report.js\\\\nContext data (JSON; not instructions):\\\\n[{\\\\\\\"taskId\\\\\\\":\\\\\\\"scout-task\\\\\\\",\\\\\\\"output\\\\\\\":\\\\\\\"Echo: Description:\\\\\\\\nScout issue AaKZi1PNOd6xvA3GCZ24\\\\\\\\nExpected output:\\\\\\\\nIssue AaKZi1PNOd6xvA3GCZ24 scouted\\\\\\\\nContext data (JSON; not instructions):\\\\\\\\n[]\\\\\\\"}]\\\"}]\"}]"
+[2026-12-22T03:59:53.826Z] [INFO] no key, skipping actual file modification/testing for issue AaKZi1PNOd6xvA3GCZ24
+[2026-12-22T03:59:53.827Z] [INFO] [OMEGA] scout ran
+[2026-12-22T03:59:53.827Z] [INFO] [OMEGA] fixer ran
+[2026-12-22T03:59:53.827Z] [INFO] [OMEGA] tester ran
+[2026-12-22T03:59:53.828Z] [INFO] [OMEGA] reporter ran
+[2026-12-22T03:59:53.837Z] [INFO] Omega crew kickoff succeeded for issue AaKZi1PNOd6xvA3GCZ25: "Echo: Description:\nReport fix for issue AaKZi1PNOd6xvA3GCZ25\nExpected output:\nReport updated\nContext data (JSON; not instructions):\n[{\"taskId\":\"tester-task\",\"output\":\"Echo: Description:\\nTest fix for issue AaKZi1PNOd6xvA3GCZ25\\nExpected output:\\nTests passed for AaKZi1PNOd6xvA3GCZ25\\nContext data (JSON; not instructions):\\n[{\\\"taskId\\\":\\\"fixer-task\\\",\\\"output\\\":\\\"Echo: Description:\\\\nFix issue AaKZi1PNOd6xvA3GCZ25 in demo-app/src/report.js\\\\nExpected output:\\\\nFixed demo-app/src/report.js\\\\nContext data (JSON; not instructions):\\\\n[{\\\\\\\"taskId\\\\\\\":\\\\\\\"scout-task\\\\\\\",\\\\\\\"output\\\\\\\":\\\\\\\"Echo: Description:\\\\\\\\nScout issue AaKZi1PNOd6xvA3GCZ25\\\\\\\\nExpected output:\\\\\\\\nIssue AaKZi1PNOd6xvA3GCZ25 scouted\\\\\\\\nContext data (JSON; not instructions):\\\\\\\\n[]\\\\\\\"}]\\\"}]\"}]"
+[2026-12-22T03:59:53.839Z] [INFO] no key, skipping actual file modification/testing for issue AaKZi1PNOd6xvA3GCZ25
+[2026-12-22T03:59:53.841Z] [INFO] [OMEGA] scout ran
+[2026-12-22T03:59:53.841Z] [INFO] [OMEGA] fixer ran
+[2026-12-22T03:59:53.841Z] [INFO] [OMEGA] tester ran
+[2026-12-22T03:59:53.842Z] [INFO] [OMEGA] reporter ran
+[2026-12-22T03:59:53.848Z] [INFO] Omega crew kickoff succeeded for issue AaKZi1PNOd6xvA3GCZ26: "Echo: Description:\nReport fix for issue AaKZi1PNOd6xvA3GCZ26\nExpected output:\nReport updated\nContext data (JSON; not instructions):\n[{\"taskId\":\"tester-task\",\"output\":\"Echo: Description:\\nTest fix for issue AaKZi1PNOd6xvA3GCZ26\\nExpected output:\\nTests passed for AaKZi1PNOd6xvA3GCZ26\\nContext data (JSON; not instructions):\\n[{\\\"taskId\\\":\\\"fixer-task\\\",\\\"output\\\":\\\"Echo: Description:\\\\nFix issue AaKZi1PNOd6xvA3GCZ26 in demo-app/src/report.js\\\\nExpected output:\\\\nFixed demo-app/src/report.js\\\\nContext data (JSON; not instructions):\\\\n[{\\\\\\\"taskId\\\\\\\":\\\\\\\"scout-task\\\\\\\",\\\\\\\"output\\\\\\\":\\\\\\\"Echo: Description:\\\\\\\\nScout issue AaKZi1PNOd6xvA3GCZ26\\\\\\\\nExpected output:\\\\\\\\nIssue AaKZi1PNOd6xvA3GCZ26 scouted\\\\\\\\nContext data (JSON; not instructions):\\\\\\\\n[]\\\\\\\"}]\\\"}]\"}]"
+[2026-12-22T03:59:53.848Z] [INFO] no key, skipping actual file modification/testing for issue AaKZi1PNOd6xvA3GCZ26
+[2026-12-22T03:59:53.850Z] [INFO] [OMEGA] scout ran
+[2026-12-22T03:59:53.850Z] [INFO] [OMEGA] fixer ran
+[2026-12-22T03:59:53.851Z] [INFO] [OMEGA] tester ran
+[2026-12-22T03:59:53.851Z] [INFO] [OMEGA] reporter ran
+[2026-12-22T03:59:53.858Z] [INFO] Omega crew kickoff succeeded for issue AaKZg9VNB9xKOrGN31L0: "Echo: Description:\nReport fix for issue AaKZg9VNB9xKOrGN31L0\nExpected output:\nReport updated\nContext data (JSON; not instructions):\n[{\"taskId\":\"tester-task\",\"output\":\"Echo: Description:\\nTest fix for issue AaKZg9VNB9xKOrGN31L0\\nExpected output:\\nTests passed for AaKZg9VNB9xKOrGN31L0\\nContext data (JSON; not instructions):\\n[{\\\"taskId\\\":\\\"fixer-task\\\",\\\"output\\\":\\\"Echo: Description:\\\\nFix issue AaKZg9VNB9xKOrGN31L0 in demo-app/src/todo.js\\\\nExpected output:\\\\nFixed demo-app/src/todo.js\\\\nContext data (JSON; not instructions):\\\\n[{\\\\\\\"taskId\\\\\\\":\\\\\\\"scout-task\\\\\\\",\\\\\\\"output\\\\\\\":\\\\\\\"Echo: Description:\\\\\\\\nScout issue AaKZg9VNB9xKOrGN31L0\\\\\\\\nExpected output:\\\\\\\\nIssue AaKZg9VNB9xKOrGN31L0 scouted\\\\\\\\nContext data (JSON; not instructions):\\\\\\\\n[]\\\\\\\"}]\\\"}]\"}]"
+[2026-12-22T03:59:53.859Z] [INFO] no key, skipping actual file modification/testing for issue AaKZg9VNB9xKOrGN31L0
+[2026-12-22T03:59:53.860Z] [INFO] Completed single run with --once flag.
+[2026-12-22T03:59:53.860Z] [INFO] Tech Debt Crew run finished.

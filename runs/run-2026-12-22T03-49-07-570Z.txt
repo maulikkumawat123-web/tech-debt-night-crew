@@ -1,0 +1,15 @@
+[2026-12-22T03:49:07.830Z] [INFO] Environment verified: on branch night-shift with clean working tree.
+[2026-12-22T03:49:07.845Z] [INFO] Starting Tech Debt Crew main loop. Model: gemini-3.5-flash-lite, Hours limit: 6, Once: true
+[2026-12-22T03:49:07.846Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T03:49:08.715Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T03:49:08.717Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T03:49:08.721Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T03:49:08.721Z] [INFO] Issue [AaKZi1PNOd6xvA3GCZ23] file: demo-app/src/report.js message: Refactor this function to not always return the same value.
+[2026-12-22T03:49:08.722Z] [INFO] Issue [AaKZi1PNOd6xvA3GCZ24] file: demo-app/src/report.js message: Remove this conditional structure or edit its code blocks so that they're not all the same.
+[2026-12-22T03:49:08.723Z] [INFO] Issue [AaKZi1PNOd6xvA3GCZ25] file: demo-app/src/report.js message: 'x' is assigned to itself.
+[2026-12-22T03:49:08.723Z] [INFO] Issue [AaKZi1PNOd6xvA3GCZ26] file: demo-app/src/report.js message: This condition is covered by the one on line 29
+[2026-12-22T03:49:08.724Z] [INFO] Issue [AaKZg9VNB9xKOrGN31L0] file: demo-app/src/todo.js message: Unreachable code.
+[2026-12-22T03:49:08.726Z] [INFO] Found 5 issues to process.
+[2026-12-22T03:49:08.727Z] [INFO] no key, skipping
+[2026-12-22T03:49:08.728Z] [INFO] --once with no key: listed issues and exiting with no file changes.
+[2026-12-22T03:49:08.729Z] [INFO] Tech Debt Crew run finished.

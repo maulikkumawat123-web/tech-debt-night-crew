@@ -1,0 +1,16 @@
+[2026-12-22T08:20:10.616Z] [INFO] Running selftest-tester mode...
+[2026-12-22T08:20:10.927Z] [INFO] Test execution - status: 0, signal: null, error: undefined
+[2026-12-22T08:20:10.928Z] [INFO] Last 15 lines of test output:
+✔ report functions work as expected (3.9674ms)
+✔ TodoList can add and complete todos (3.8111ms)
+✔ TodoList evaluatePriority computes priority scores correctly (0.3101ms)
+✔ TodoList formatters work correctly (0.4194ms)
+✔ TodoList search and helper methods work (2.2019ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 172.5017

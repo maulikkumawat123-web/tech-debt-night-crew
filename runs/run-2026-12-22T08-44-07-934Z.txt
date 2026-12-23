@@ -1,0 +1,317 @@
+[2026-12-22T08:44:08.026Z] [INFO] Environment verified: on branch night-shift with clean working tree.
+[2026-12-22T08:44:08.032Z] [INFO] Starting Tech Debt Crew main loop. Model: gemini-3.5-flash-lite, Hours limit: 6, Once: false
+[2026-12-22T08:44:08.032Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T08:44:08.486Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T08:44:08.486Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T08:44:08.488Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T08:44:08.488Z] [INFO] Found 5 issues to process.
+[2026-12-22T08:44:11.072Z] [INFO] Gemini finishReason: STOP, output length: 14
+[2026-12-22T08:44:13.311Z] [INFO] Gemini finishReason: STOP, output length: 1488
+[2026-12-22T08:44:15.565Z] [INFO] Gemini finishReason: STOP, output length: 38
+[2026-12-22T08:44:18.062Z] [INFO] Gemini finishReason: STOP, output length: 52
+[2026-12-22T08:44:18.064Z] [INFO] [OMEGA] Agent scout output: Issue analyzed
+[2026-12-22T08:44:18.065Z] [INFO] [OMEGA] Agent fixer output: // Report module containing 6 SonarQube-flagged issues for demo
+
+// Issue 1: Identical if/else branches
+function checkStatus(status) {
+  if (status === 'active') {
+    return 'Running';
+  } else {
+   
+[2026-12-22T08:44:18.065Z] [INFO] [OMEGA] Agent tester output: Tests verified: Pending test execution
+[2026-12-22T08:44:18.066Z] [INFO] [OMEGA] Agent reporter output: Report updated: Applied fix for AaKZi1PNOd6xvA3GCZ23
+[2026-12-22T08:44:18.117Z] [INFO] Wrote 1423 characters to demo-app/src/report.js
+[2026-12-22T08:44:18.118Z] [INFO] Tester: Running test execution for issue AaKZi1PNOd6xvA3GCZ23 on file demo-app/src/report.js...
+[2026-12-22T08:44:18.297Z] [INFO] Test execution - status: 1, signal: null, error: undefined
+[2026-12-22T08:44:18.298Z] [INFO] Last 15 lines of test output:
+  + 'Stopped'
+  - 'Running'
+  
+      at TestContext.<anonymous> (D:\night-shift\project\demo-app\test\report.test.js:15:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Stopped',
+    expected: 'Running',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+[2026-12-22T08:44:18.298Z] [WARN] Tests failed for issue AaKZi1PNOd6xvA3GCZ23. Restoring file demo-app/src/report.js...
+[2026-12-22T08:44:21.053Z] [INFO] Gemini finishReason: STOP, output length: 14
+[2026-12-22T08:44:26.743Z] [INFO] Gemini finishReason: STOP, output length: 1488
+[2026-12-22T08:44:27.611Z] [INFO] Gemini finishReason: STOP, output length: 38
+[2026-12-22T08:44:32.242Z] [INFO] Gemini finishReason: STOP, output length: 52
+[2026-12-22T08:44:32.244Z] [INFO] [OMEGA] Agent scout output: Issue analyzed
+[2026-12-22T08:44:32.244Z] [INFO] [OMEGA] Agent fixer output: // Report module containing 6 SonarQube-flagged issues for demo
+
+// Issue 1: Identical if/else branches
+function checkStatus(status) {
+  if (status === 'active') {
+    return 'Running';
+  } else {
+   
+[2026-12-22T08:44:32.245Z] [INFO] [OMEGA] Agent tester output: Tests verified: Pending test execution
+[2026-12-22T08:44:32.245Z] [INFO] [OMEGA] Agent reporter output: Report updated: Applied fix for AaKZi1PNOd6xvA3GCZ24
+[2026-12-22T08:44:32.297Z] [INFO] Wrote 1423 characters to demo-app/src/report.js
+[2026-12-22T08:44:32.298Z] [INFO] Tester: Running test execution for issue AaKZi1PNOd6xvA3GCZ24 on file demo-app/src/report.js...
+[2026-12-22T08:44:32.466Z] [INFO] Test execution - status: 1, signal: null, error: undefined
+[2026-12-22T08:44:32.466Z] [INFO] Last 15 lines of test output:
+  + 'Stopped'
+  - 'Running'
+  
+      at TestContext.<anonymous> (D:\night-shift\project\demo-app\test\report.test.js:15:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Stopped',
+    expected: 'Running',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+[2026-12-22T08:44:32.467Z] [WARN] Tests failed for issue AaKZi1PNOd6xvA3GCZ24. Restoring file demo-app/src/report.js...
+[2026-12-22T08:44:35.346Z] [INFO] Gemini finishReason: STOP, output length: 14
+[2026-12-22T08:44:37.240Z] [INFO] Gemini finishReason: STOP, output length: 1479
+[2026-12-22T08:44:38.453Z] [INFO] Gemini finishReason: STOP, output length: 38
+[2026-12-22T08:44:39.474Z] [INFO] Gemini finishReason: STOP, output length: 52
+[2026-12-22T08:44:39.476Z] [INFO] [OMEGA] Agent scout output: Issue analyzed
+[2026-12-22T08:44:39.476Z] [INFO] [OMEGA] Agent fixer output: // Report module containing 6 SonarQube-flagged issues for demo
+
+// Issue 1: Identical if/else branches
+function checkStatus(status) {
+  if (status === 'active') {
+    return 'Running';
+  } else {
+   
+[2026-12-22T08:44:39.477Z] [INFO] [OMEGA] Agent tester output: Tests verified: Pending test execution
+[2026-12-22T08:44:39.477Z] [INFO] [OMEGA] Agent reporter output: Report updated: Applied fix for AaKZi1PNOd6xvA3GCZ25
+[2026-12-22T08:44:39.533Z] [INFO] Wrote 1414 characters to demo-app/src/report.js
+[2026-12-22T08:44:39.534Z] [INFO] Tester: Running test execution for issue AaKZi1PNOd6xvA3GCZ25 on file demo-app/src/report.js...
+[2026-12-22T08:44:39.696Z] [INFO] Test execution - status: 0, signal: null, error: undefined
+[2026-12-22T08:44:39.697Z] [INFO] Last 15 lines of test output:
+✔ report functions work as expected (1.8908ms)
+✔ TodoList can add and complete todos (2.4175ms)
+✔ TodoList evaluatePriority computes priority scores correctly (0.2763ms)
+✔ TodoList formatters work correctly (0.3556ms)
+✔ TodoList search and helper methods work (1.0075ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 102.7931
+[2026-12-22T08:44:39.697Z] [INFO] Tests passed for issue AaKZi1PNOd6xvA3GCZ25. Staging and committing locally.
+[2026-12-22T08:44:39.877Z] [INFO] Reporter: Updated report.md successfully with test results.
+[2026-12-22T08:44:40.883Z] [INFO] Gemini finishReason: STOP, output length: 14
+[2026-12-22T08:44:44.327Z] [INFO] Gemini finishReason: STOP, output length: 676
+[2026-12-22T08:44:45.363Z] [INFO] Gemini finishReason: STOP, output length: 38
+[2026-12-22T08:44:47.123Z] [INFO] Gemini finishReason: STOP, output length: 52
+[2026-12-22T08:44:47.125Z] [INFO] [OMEGA] Agent scout output: Issue analyzed
+[2026-12-22T08:44:47.125Z] [INFO] [OMEGA] Agent fixer output: // Issue 1: Identical if/else branches
+function checkStatus(status) {
+  if (status === 'active') {
+    return 'Running';
+  } else {
+    return 'Running';
+  }
+}
+
+// Issue 2: Identical functions
+functio
+[2026-12-22T08:44:47.126Z] [INFO] [OMEGA] Agent tester output: Tests verified: Pending test execution
+[2026-12-22T08:44:47.127Z] [INFO] [OMEGA] Agent reporter output: Report updated: Applied fix for AaKZi1PNOd6xvA3GCZ26
+[2026-12-22T08:44:47.128Z] [WARN] Model generation attempt 1/3 failed or rejected for issue AaKZi1PNOd6xvA3GCZ26: Output rejected: shorter than half the original file content
+[2026-12-22T08:44:47.129Z] [INFO] Waiting 20 seconds before retrying model output for issue AaKZi1PNOd6xvA3GCZ26...
+[2026-12-22T08:45:07.766Z] [ERROR] Gemini API error status 429
+[2026-12-22T08:45:07.772Z] [WARN] Model generation attempt 2/3 failed or rejected for issue AaKZi1PNOd6xvA3GCZ26: Crew task "scout-task" attempt 1: Kickoff failed.
+[2026-12-22T08:45:07.772Z] [INFO] Waiting 20 seconds before retrying model output for issue AaKZi1PNOd6xvA3GCZ26...
+[2026-12-22T08:45:30.887Z] [INFO] Gemini finishReason: STOP, output length: 14
+[2026-12-22T08:45:39.561Z] [INFO] Gemini finishReason: STOP, output length: 10
+[2026-12-22T08:45:40.442Z] [INFO] Gemini finishReason: STOP, output length: 38
+[2026-12-22T08:45:45.035Z] [INFO] Gemini finishReason: STOP, output length: 52
+[2026-12-22T08:45:45.036Z] [INFO] [OMEGA] Agent scout output: Issue analyzed
+[2026-12-22T08:45:45.037Z] [INFO] [OMEGA] Agent fixer output: // Issue 1
+[2026-12-22T08:45:45.037Z] [INFO] [OMEGA] Agent tester output: Tests verified: Pending test execution
+[2026-12-22T08:45:45.037Z] [INFO] [OMEGA] Agent reporter output: Report updated: Applied fix for AaKZi1PNOd6xvA3GCZ26
+[2026-12-22T08:45:45.038Z] [WARN] Model generation attempt 3/3 failed or rejected for issue AaKZi1PNOd6xvA3GCZ26: Output rejected: too short or empty (< 20 chars)
+[2026-12-22T08:45:45.038Z] [ERROR] Failed to get valid model output for issue AaKZi1PNOd6xvA3GCZ26 after 3 attempts. Resetting stage to fetched.
+[2026-12-22T08:45:45.630Z] [INFO] Gemini finishReason: STOP, output length: 14
+[2026-12-22T08:45:49.647Z] [INFO] Gemini finishReason: STOP, output length: 493
+[2026-12-22T08:45:56.014Z] [INFO] Gemini finishReason: STOP, output length: 23
+[2026-12-22T08:45:58.171Z] [INFO] Gemini finishReason: STOP, output length: 52
+[2026-12-22T08:45:58.173Z] [INFO] [OMEGA] Agent scout output: Issue analyzed
+[2026-12-22T08:45:58.173Z] [INFO] [OMEGA] Agent fixer output: // Todo List Library with intentional code smells for SonarQube demonstration
+
+const DEFAULT_LOCALE = "en-US"; // Smell 1: Unused local variable
+
+class TodoList {
+  constructor() {
+    this.todos = []
+[2026-12-22T08:45:58.173Z] [INFO] [OMEGA] Agent tester output: Tests verified: Pending
+[2026-12-22T08:45:58.174Z] [INFO] [OMEGA] Agent reporter output: Report updated: Applied fix for AaKZg9VNB9xKOrGN31L0
+[2026-12-22T08:45:58.175Z] [WARN] Model generation attempt 1/3 failed or rejected for issue AaKZg9VNB9xKOrGN31L0: Output rejected: shorter than half the original file content
+[2026-12-22T08:45:58.175Z] [INFO] Waiting 20 seconds before retrying model output for issue AaKZg9VNB9xKOrGN31L0...
+[2026-12-22T08:46:21.265Z] [INFO] Gemini finishReason: STOP, output length: 14
+[2026-12-22T08:46:23.764Z] [INFO] Gemini finishReason: STOP, output length: 3219
+[2026-12-22T08:46:26.062Z] [INFO] Gemini finishReason: STOP, output length: 38
+[2026-12-22T08:46:28.147Z] [INFO] Gemini finishReason: STOP, output length: 52
+[2026-12-22T08:46:28.149Z] [INFO] [OMEGA] Agent scout output: Issue analyzed
+[2026-12-22T08:46:28.150Z] [INFO] [OMEGA] Agent fixer output: // Todo List Library with intentional code smells for SonarQube demonstration
+
+const DEFAULT_LOCALE = "en-US"; // Smell 1: Unused local variable
+
+class TodoList {
+  constructor() {
+    this.todos = []
+[2026-12-22T08:46:28.150Z] [INFO] [OMEGA] Agent tester output: Tests verified: Pending test execution
+[2026-12-22T08:46:28.151Z] [INFO] [OMEGA] Agent reporter output: Report updated: Applied fix for AaKZg9VNB9xKOrGN31L0
+[2026-12-22T08:46:28.206Z] [INFO] Wrote 3140 characters to demo-app/src/todo.js
+[2026-12-22T08:46:28.207Z] [INFO] Tester: Running test execution for issue AaKZg9VNB9xKOrGN31L0 on file demo-app/src/todo.js...
+[2026-12-22T08:46:28.381Z] [INFO] Test execution - status: 0, signal: null, error: undefined
+[2026-12-22T08:46:28.382Z] [INFO] Last 15 lines of test output:
+✔ report functions work as expected (1.0272ms)
+✔ TodoList can add and complete todos (1.529ms)
+✔ TodoList evaluatePriority computes priority scores correctly (0.1457ms)
+✔ TodoList formatters work correctly (0.2421ms)
+✔ TodoList search and helper methods work (0.5876ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 113.8623
+[2026-12-22T08:46:28.382Z] [INFO] Tests passed for issue AaKZg9VNB9xKOrGN31L0. Staging and committing locally.
+[2026-12-22T08:46:28.554Z] [INFO] Reporter: Updated report.md successfully with test results.
+[2026-12-22T08:46:28.555Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T08:46:29.171Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T08:46:29.172Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T08:46:29.173Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T08:46:29.174Z] [INFO] Found 3 issues to process.
+[2026-12-22T08:46:29.905Z] [INFO] Gemini finishReason: STOP, output length: 14
+[2026-12-22T08:46:32.068Z] [INFO] Gemini finishReason: STOP, output length: 1232
+[2026-12-22T08:46:33.997Z] [INFO] Gemini finishReason: STOP, output length: 38
+[2026-12-22T08:46:35.265Z] [INFO] Gemini finishReason: STOP, output length: 52
+[2026-12-22T08:46:35.267Z] [INFO] [OMEGA] Agent scout output: Issue analyzed
+[2026-12-22T08:46:35.267Z] [INFO] [OMEGA] Agent fixer output: // Issue 1: Identical if/else branches
+function checkStatus(status) {
+  if (status === 'active') {
+    return 'Running';
+  } else {
+    return 'Stopped';
+  }
+}
+
+// Issue 2: Identical functions
+functio
+[2026-12-22T08:46:35.268Z] [INFO] [OMEGA] Agent tester output: Tests verified: Pending test execution
+[2026-12-22T08:46:35.268Z] [INFO] [OMEGA] Agent reporter output: Report updated: Applied fix for AaKZi1PNOd6xvA3GCZ23
+[2026-12-22T08:46:35.323Z] [INFO] Wrote 1193 characters to demo-app/src/report.js
+[2026-12-22T08:46:35.324Z] [INFO] Tester: Running test execution for issue AaKZi1PNOd6xvA3GCZ23 on file demo-app/src/report.js...
+[2026-12-22T08:46:35.506Z] [INFO] Test execution - status: 1, signal: null, error: undefined
+[2026-12-22T08:46:35.506Z] [INFO] Last 15 lines of test output:
+  + 'Stopped'
+  - 'Running'
+  
+      at TestContext.<anonymous> (D:\night-shift\project\demo-app\test\report.test.js:15:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Stopped',
+    expected: 'Running',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+[2026-12-22T08:46:35.507Z] [WARN] Tests failed for issue AaKZi1PNOd6xvA3GCZ23. Restoring file demo-app/src/report.js...
+[2026-12-22T08:46:41.196Z] [INFO] Gemini finishReason: STOP, output length: 14
+[2026-12-22T08:46:42.640Z] [INFO] Gemini finishReason: STOP, output length: 1407
+[2026-12-22T08:46:45.198Z] [INFO] Gemini finishReason: STOP, output length: 38
+[2026-12-22T08:46:46.157Z] [INFO] Gemini finishReason: STOP, output length: 52
+[2026-12-22T08:46:46.159Z] [INFO] [OMEGA] Agent scout output: Issue analyzed
+[2026-12-22T08:46:46.161Z] [INFO] [OMEGA] Agent fixer output: // Issue 1: Identical if/else branches
+function checkStatus(status) {
+  if (status === 'active') {
+    return 'Running';
+  } else {
+    return 'Stopped';
+  }
+}
+
+// Issue 2: Identical functions
+functio
+[2026-12-22T08:46:46.161Z] [INFO] [OMEGA] Agent tester output: Tests verified: Pending test execution
+[2026-12-22T08:46:46.161Z] [INFO] [OMEGA] Agent reporter output: Report updated: Applied fix for AaKZi1PNOd6xvA3GCZ24
+[2026-12-22T08:46:46.218Z] [INFO] Wrote 1368 characters to demo-app/src/report.js
+[2026-12-22T08:46:46.218Z] [INFO] Tester: Running test execution for issue AaKZi1PNOd6xvA3GCZ24 on file demo-app/src/report.js...
+[2026-12-22T08:46:46.366Z] [INFO] Test execution - status: 1, signal: null, error: undefined
+[2026-12-22T08:46:46.366Z] [INFO] Last 15 lines of test output:
+  + 'Stopped'
+  - 'Running'
+  
+      at TestContext.<anonymous> (D:\night-shift\project\demo-app\test\report.test.js:15:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Stopped',
+    expected: 'Running',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+[2026-12-22T08:46:46.367Z] [WARN] Tests failed for issue AaKZi1PNOd6xvA3GCZ24. Restoring file demo-app/src/report.js...
+[2026-12-22T08:46:47.445Z] [INFO] Gemini finishReason: STOP, output length: 14
+[2026-12-22T08:46:49.023Z] [INFO] Gemini finishReason: STOP, output length: 1414
+[2026-12-22T08:46:54.317Z] [INFO] Gemini finishReason: STOP, output length: 38
+[2026-12-22T08:46:55.980Z] [INFO] Gemini finishReason: STOP, output length: 52
+[2026-12-22T08:46:55.983Z] [INFO] [OMEGA] Agent scout output: Issue analyzed
+[2026-12-22T08:46:55.984Z] [INFO] [OMEGA] Agent fixer output: // Issue 1: Identical if/else branches
+function checkStatus(status) {
+  if (status === 'active') {
+    return 'Running';
+  } else {
+    return 'Running';
+  }
+}
+
+// Issue 2: Identical functions
+functio
+[2026-12-22T08:46:55.985Z] [INFO] [OMEGA] Agent tester output: Tests verified: Pending test execution
+[2026-12-22T08:46:55.985Z] [INFO] [OMEGA] Agent reporter output: Report updated: Applied fix for AaKZi1PNOd6xvA3GCZ26
+[2026-12-22T08:46:56.042Z] [INFO] Wrote 1375 characters to demo-app/src/report.js
+[2026-12-22T08:46:56.043Z] [INFO] Tester: Running test execution for issue AaKZi1PNOd6xvA3GCZ26 on file demo-app/src/report.js...
+[2026-12-22T08:46:56.218Z] [INFO] Test execution - status: 0, signal: null, error: undefined
+[2026-12-22T08:46:56.219Z] [INFO] Last 15 lines of test output:
+✔ report functions work as expected (1.72ms)
+✔ TodoList can add and complete todos (2.6969ms)
+✔ TodoList evaluatePriority computes priority scores correctly (0.2751ms)
+✔ TodoList formatters work correctly (0.3257ms)
+✔ TodoList search and helper methods work (0.9883ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 119.3427
+[2026-12-22T08:46:56.219Z] [INFO] Tests passed for issue AaKZi1PNOd6xvA3GCZ26. Staging and committing locally.
+[2026-12-22T08:46:56.394Z] [INFO] Reporter: Updated report.md successfully with test results.
+[2026-12-22T08:46:56.394Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T08:46:57.023Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T08:46:57.024Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T08:46:57.025Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T08:46:57.027Z] [INFO] No pending issues found. Queue is empty.
+[2026-12-22T08:46:57.028Z] [INFO] Polling SonarCloud every 15 minutes. Heartbeat active...

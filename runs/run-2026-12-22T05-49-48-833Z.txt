@@ -1,0 +1,15 @@
+[2026-12-22T05:49:48.996Z] [INFO] Environment verified: on branch night-shift with clean working tree.
+[2026-12-22T05:49:49.002Z] [INFO] Starting Tech Debt Crew main loop. Model: gemini-3.5-flash-lite, Hours limit: 6, Once: true
+[2026-12-22T05:49:49.003Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T05:49:49.523Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T05:49:49.523Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T05:49:49.525Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T05:49:49.525Z] [INFO] Found 5 issues to process.
+[2026-12-22T05:49:49.525Z] [INFO] no key, skipping
+[2026-12-22T05:49:49.569Z] [ERROR] Crew execution failed for issue AaKZi1PNOd6xvA3GCZ23: Crew task "scout-task" attempt 1: Kickoff failed.
+[2026-12-22T05:49:49.630Z] [ERROR] Crew execution failed for issue AaKZi1PNOd6xvA3GCZ24: Crew task "scout-task" attempt 1: Kickoff failed.
+[2026-12-22T05:49:49.685Z] [ERROR] Crew execution failed for issue AaKZi1PNOd6xvA3GCZ25: Crew task "scout-task" attempt 1: Kickoff failed.
+[2026-12-22T05:49:49.764Z] [ERROR] Crew execution failed for issue AaKZi1PNOd6xvA3GCZ26: Crew task "scout-task" attempt 1: Kickoff failed.
+[2026-12-22T05:49:49.822Z] [ERROR] Crew execution failed for issue AaKZg9VNB9xKOrGN31L0: Crew task "scout-task" attempt 1: Kickoff failed.
+[2026-12-22T05:49:49.900Z] [INFO] Completed single run with --once flag.
+[2026-12-22T05:49:49.901Z] [INFO] Tech Debt Crew run finished.

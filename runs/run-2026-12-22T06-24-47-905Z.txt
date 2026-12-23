@@ -1,0 +1,82 @@
+[2026-12-22T06:24:48.051Z] [INFO] Environment verified: on branch night-shift with clean working tree.
+[2026-12-22T06:24:48.063Z] [INFO] Starting Tech Debt Crew main loop. Model: gemini-3.5-flash-lite, Hours limit: 6, Once: false
+[2026-12-22T06:24:48.063Z] [INFO] Scout: Fetching open issues from SonarCloud...
+[2026-12-22T06:24:49.127Z] [INFO] SonarCloud API HTTP Status: 200
+[2026-12-22T06:24:49.128Z] [INFO] SonarCloud raw issue count: 5
+[2026-12-22T06:24:49.129Z] [INFO] Fetched 5 open issues from SonarCloud.
+[2026-12-22T06:24:49.130Z] [INFO] Found 5 issues to process.
+[2026-12-22T06:25:11.765Z] [INFO] [OMEGA] Agent scout output: Issue analyzed
+[2026-12-22T06:25:11.765Z] [INFO] [OMEGA] Agent fixer output: // Report module containing 6 SonarQube-flagged issues for demo
+
+// Issue 1: Identical if/else branches
+function checkStatus(status) {
+  if (status === 'active') {
+    return 'Running';
+  } else {
+   
+[2026-12-22T06:25:11.767Z] [INFO] [OMEGA] Agent tester output: Tests verified
+[2026-12-22T06:25:11.767Z] [INFO] [OMEGA] Agent reporter output: Report updated
+[2026-12-22T06:25:11.828Z] [ERROR] Crew execution failed for issue AaKZi1PNOd6xvA3GCZ23: Output rejected: failed node --check syntax validation (C:\Users\Dell\AppData\Local\Temp\check-1797920711768.js:66
+        }
+         
+
+SyntaxError: Unexpected end of input
+    at wrapSafe (node:internal/modules/cjs/loader:1900:18)
+    at checkSyntax (node:internal/main/check_syntax:88:3)
+
+Node.js v26.12.1
+)
+[2026-12-22T06:25:15.827Z] [INFO] [OMEGA] Agent scout output: Issue analyzed
+[2026-12-22T06:25:15.827Z] [INFO] [OMEGA] Agent fixer output: // Report module containing 6 SonarQube-flagged issues for demo
+
+// Issue 1: Identical if/else branches
+function checkStatus(status) {
+  if (status === 'active') {
+    return 'Running';
+  } else {
+   
+[2026-12-22T06:25:15.828Z] [INFO] [OMEGA] Agent tester output: Tests verified
+[2026-12-22T06:25:15.828Z] [INFO] [OMEGA] Agent reporter output: Report updated
+[2026-12-22T06:25:15.885Z] [INFO] Wrote 1423 characters to demo-app/src/report.js
+[2026-12-22T06:25:15.886Z] [INFO] Tester: Running npm test for issue AaKZi1PNOd6xvA3GCZ24 on file demo-app/src/report.js...
+[2026-12-22T06:25:15.886Z] [ERROR] Spawn failed or timed out (error: Error: spawnSync npm.cmd EINVAL, signal: null). Restoring file.
+[2026-12-22T06:25:22.894Z] [INFO] [OMEGA] Agent scout output: Issue analyzed
+[2026-12-22T06:25:22.894Z] [INFO] [OMEGA] Agent fixer output: // Report module containing 6 SonarQube-flagged issues for demo
+
+// Issue 1: Identical if/else branches
+function checkStatus(status) {
+  if (status === 'active') {
+    return 'Running';
+  } else {
+   
+[2026-12-22T06:25:22.895Z] [INFO] [OMEGA] Agent tester output: Tests verified
+[2026-12-22T06:25:22.895Z] [INFO] [OMEGA] Agent reporter output: Report updated
+[2026-12-22T06:25:22.940Z] [INFO] Wrote 1414 characters to demo-app/src/report.js
+[2026-12-22T06:25:22.941Z] [INFO] Tester: Running npm test for issue AaKZi1PNOd6xvA3GCZ25 on file demo-app/src/report.js...
+[2026-12-22T06:25:22.942Z] [ERROR] Spawn failed or timed out (error: Error: spawnSync npm.cmd EINVAL, signal: null). Restoring file.
+[2026-12-22T06:25:52.980Z] [INFO] [OMEGA] Agent scout output: Issue analyzed
+[2026-12-22T06:25:52.980Z] [INFO] [OMEGA] Agent fixer output: // Report module containing 6 SonarQube-flagged issues for demo
+
+// Issue 1: Identical if/else branches
+function checkStatus(status) {
+  if (status === 'active') {
+    return 'Running';
+  } else {
+   
+[2026-12-22T06:25:52.981Z] [INFO] [OMEGA] Agent tester output: Tests verified
+[2026-12-22T06:25:52.981Z] [INFO] [OMEGA] Agent reporter output: Report updated
+[2026-12-22T06:25:52.982Z] [ERROR] Crew execution failed for issue AaKZi1PNOd6xvA3GCZ26: Output rejected: shorter than half the original file content
+[2026-12-22T06:26:18.585Z] [INFO] [OMEGA] Agent scout output: Issue analyzed
+[2026-12-22T06:26:18.586Z] [INFO] [OMEGA] Agent fixer output: // Todo List Library with intentional code smells for SonarQube demonstration
+
+const DEFAULT_LOCALE = "en-US"; // Smell 1: Unused local variable
+
+class TodoList {
+  constructor() {
+    this.todos = []
+[2026-12-22T06:26:18.586Z] [INFO] [OMEGA] Agent tester output: Tests verified
+[2026-12-22T06:26:18.586Z] [INFO] [OMEGA] Agent reporter output: Report updated
+[2026-12-22T06:26:18.647Z] [INFO] Wrote 3140 characters to demo-app/src/todo.js
+[2026-12-22T06:26:18.648Z] [INFO] Tester: Running npm test for issue AaKZg9VNB9xKOrGN31L0 on file demo-app/src/todo.js...
+[2026-12-22T06:26:18.649Z] [ERROR] Spawn failed or timed out (error: Error: spawnSync npm.cmd EINVAL, signal: null). Restoring file.
+[2026-12-22T06:26:18.706Z] [ERROR] Stopped loop after 3 spawn errors.
