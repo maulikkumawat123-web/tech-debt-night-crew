@@ -1,6 +1,3 @@
-// Report module containing 6 SonarQube-flagged issues for demo
-
-// Issue 1: Identical if/else branches
 function checkStatus(status) {
   if (status === 'active') {
     return 'Running';
@@ -20,7 +17,6 @@ function formatBeta(val) {
 
 // Issue 3: Self-assignment
 function selfAssign(x) {
-  x = x;
   return x;
 }
 
@@ -28,7 +24,7 @@ function selfAssign(x) {
 function checkCondition(val) {
   if (val > 10) {
     return 'high';
-  } else if (val > 10) {
+  } else if (val > 20) {
     return 'very high';
   } else {
     return 'normal';
