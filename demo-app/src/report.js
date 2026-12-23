@@ -23,7 +23,7 @@ function selfAssign(x) {
 function checkCondition(val) {
   if (val > 10) {
     return 'high';
-  } else if (val > 10) {
+  } else if (val > 20) {
     return 'very high';
   } else {
     return 'normal';
